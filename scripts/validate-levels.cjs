@@ -5,7 +5,9 @@ const html = fs.readFileSync('assets/game.html','utf8');
 const m = html.match(/const LEVELS=(\[[^;]+\]);\s*const COLORS=/);
 assert(m, 'LEVELS data not found');
 const levels = JSON.parse(m[1]);
-assert.equal(levels.length, 10, 'Exactly 10 levels required');
+assert.equal(levels.length, 20, 'Exactly 20 levels required');
+const names = html.match(/const NAMES=(\[[^\]]+\]);/);
+assert(names && JSON.parse(names[1].replace(/'/g,'"')).length === levels.length, 'Every level needs a name');
 for (let i=0;i<levels.length;i++) {
   const l=levels[i];
   assert(l.n>=7 && l.n<=9);
@@ -28,7 +30,7 @@ for (let i=0;i<levels.length;i++) {
     assert(occupied.has(gate.at.join(',')),'gate not on route');
   }
 }
-console.log('OK: 10 levels, route connectivity, walls, crystals and gates.');
+console.log('OK: '+levels.length+' levels,route connectivity, walls, crystals and gates.');
 
 const script = html.match(/<script>([\s\S]*?)<\/script>/);
 assert(script, 'Gameplay JavaScript missing');

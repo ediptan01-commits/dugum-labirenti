@@ -13,7 +13,8 @@ Blok Birleştirme, renkli enerji yollarını doğru sırayla birleştirdiğin bi
 
 Aynı numaralı BAŞLA ve HEDEF bloklarını birbirine bağla. Her bağlantıda engelleri aş, enerji kristallerinden geç ve yolların kesişmesine izin verme. Bir hattı tamamladığında sonraki bağlantı etkinleşir.
 
-- 10 oynanabilir bölüm
+- 20 oynanabilir bölüm
+- Bölüm başına 3 yıldız ve en iyi puan kaydı
 - Renkli bağlantılar, engeller ve enerji kristalleri
 - Hamle geri alma, yenileme ve ipucu
 - Puan kazanma ve ilerleme kaydı
@@ -27,7 +28,7 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 
 - **Görünen ad:** Blok Birleştirme
 - **Paket adı:** `com.teknolojix.dugum_labirenti` — mevcut build yapılandırmasından; Play Console'da ilk yüklemede kontrol et.
-- **Sürüm:** `1.0.0+1`
+- **Sürüm:** `1.1.0+2`
 - **Yükleme dosyası:** GitHub Actions'taki `Blok-Birlestirme-PLAY-SIGNED-AAB` artifact içindeki `app-release.aab`.
 - **Telefon testi:** `Blok-Birlestirme-SIGNED-APK` artifact içindeki `app-release.apk`.
 - **İmzalama:** Play upload anahtarıyla imzalı olmalı; GitHub release doğrulama raporunu kontrol et.
@@ -42,7 +43,7 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 5. 512×512 uygulama simgesi, 1024×500 özellik grafiği ve en az iki **gerçek oyun ekran görüntüsü** yükle. Önceki temsili/üretilmiş görselleri gerçek ekran görüntüsü olarak kullanma.
 6. **Kapalı test** sürümüne imzalı AAB'yi yükle. İlk yüklemede Google Play App Signing yönergelerini takip et.
 7. Test kullanıcılarını ekle ve katılım bağlantısını paylaş. Hesabın 12 test kullanıcısı/14 gün koşuluna tabiyse Play Console'daki şartları tamamla.
-8. Kapalı test cihazlarında kurulum, 10 bölüm, kayıt, geri alma, yeniden başlatma, ipucu, ses ve ekran uyumunu denetle.
+8. Kapalı test cihazlarında kurulum, 20 bölüm, kayıt, geri alma, yeniden başlatma, ipucu, ses ve ekran uyumunu denetle.
 
 ## Güvenlik
 

@@ -1,6 +1,6 @@
 # Düğüm Labirenti NEXUS 2.0
 
-10 bölümlü Android Flutter/WebView bulmaca oyunu. Tek parça kanallar, beyaz numaralı bloklar, kristaller, enerji kapıları, ses efektleri ve ilerleme kaydı.
+20 bölümlü Android Flutter/WebView bulmaca oyunu. Tek parça kanallar, beyaz numaralı bloklar, kristaller, enerji kapıları, ses efektleri ve ilerleme kaydı.
 
 ## GitHub Actions
 
@@ -39,7 +39,7 @@ Sırları ekledikten sonra Actions bölümünden workflow'u yeniden çalıştır
 ## Kimlik ve sürüm
 
 - Uygulama kimliği: `com.teknolojix.dugum_labirenti` (Flutter'ın `--org com.teknolojix` + proje adı sonucu)
-- Sürüm: `1.0.0+1`
+- Sürüm: `1.1.0+2` (her Play yüklemesinde `+` sonrası sayı artırılmalı)
 - Google Play'e ilk kayıt öncesinde kimliği kesinleştir. İlk yüklemeden sonra kimlik değiştirilemez.
 - İlk AAB yüklemesi için Play Console'da `Yeni uygulama oluştur` ekranını tamamla.
 

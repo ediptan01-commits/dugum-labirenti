@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
     await page.locator('#restart').click();
     const results=[];
     for(let i=0;i<levels.length;i++){
-      assert.equal(await page.locator('#levelNo').innerText(),(i+1)+'/10');
+      assert.equal(await page.locator('#levelNo').innerText(),(i+1)+'/'+levels.length);
       if(i===6) await page.screenshot({path:out+'/03-usta-bolum.png'});
       for(let g=0;g<levels[i].paths.length;g++){
         for(const [r,c] of levels[i].paths[g]){
@@ -43,6 +43,6 @@ const assert = require('node:assert/strict');
     await page.reload();
     assert.equal(await page.locator('#levelrow button:disabled').count(),0,'Progress was not saved');
     fs.writeFileSync(out+'/gameplay-test.json',JSON.stringify({levels:results,hint:true,undo:true,restart:true,persistence:true,errors},null,2));
-    console.log('PASS: all 10 levels solved by pointer input; hints, undo, restart and persistence verified.');
+    console.log('PASS: all '+levels.length+' levels solved by pointer input; hints, undo, restart and persistence verified.');
   } finally {await browser.close(); server.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
