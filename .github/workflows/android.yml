@@ -52,7 +52,8 @@ jobs:
       - name: Paketleri indir ve test et
         run: |
           flutter pub get
-          flutter analyze
+          # Yeni Flutter sürümlerindeki "deprecated" bilgi notları derlemeyi durdurmasın; uyarı ve hatalar yine durdurur.
+          flutter analyze --no-fatal-infos
           flutter test
 
       - name: Test APK oluştur
