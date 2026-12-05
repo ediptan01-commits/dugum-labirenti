@@ -21,7 +21,7 @@ jobs:
       - name: Kaynak kodunu al
         uses: actions/checkout@v4
 
-      - name: On bölümü doğrula
+      - name: Bölümleri ve çözülebilirliği doğrula
         run: node scripts/validate-levels.cjs
 
       - name: Java 17

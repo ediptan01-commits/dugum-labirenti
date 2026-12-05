@@ -1,48 +1,214 @@
+// Oyunu gerçek bir tarayıcıda oynar: kurallar penceresi, tüm bölümler, akıllı ipucu,
+// çıkmaz uyarısı, yol düzeltme, eski kayıt taşıma ve ilerleme kaydı. Mağaza görsellerini de üretir.
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const http = require('node:http');
+const vm = require('node:vm');
 const assert = require('node:assert/strict');
+
 (async () => {
-  const html=fs.readFileSync('assets/game.html','utf8');
-  const levels=JSON.parse(html.match(/const LEVELS=(\[[^;]+\]);\s*const COLORS=/)[1]);
-  const out='build/store-assets'; fs.mkdirSync(out,{recursive:true});
-  const server=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html)});
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const browser=await chromium.launch();
-  const page=await browser.newPage({viewport:{width:540,height:960},deviceScaleFactor:2});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  try {
-    await page.goto('http://127.0.0.1:'+server.address().port);
+  const html = fs.readFileSync('assets/game.html', 'utf8');
+  const levels = vm.runInNewContext(html.match(/const LEVELS = (\[[\s\S]*?\n\]);/)[1]);
+  const TUTORIAL = +html.match(/const TUTORIAL = (\d+);/)[1];
+  const out = 'build/store-assets';
+  fs.mkdirSync(out, { recursive: true });
+  const server = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const url = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  const errors = [];
+  const newPage = async (init) => {
+    const context = await browser.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    if (init) await page.addInitScript(init);
+    await page.goto(url);
     await page.locator('#board .cell').first().waitFor();
-    await page.screenshot({path:out+'/01-oyun.png'});
+    return page;
+  };
+  const cell = (page, [r, c]) => page.locator('.cell[data-r="' + r + '"][data-c="' + c + '"]');
+  const results = {};
+  try {
+    // 1) İlk açılış: kurallar penceresi ve eğitim bölümü
+    let page = await newPage();
+    assert.equal(await page.locator('#rules').isVisible(), true, 'Rules dialog should open on first launch');
+    await page.screenshot({ path: out + '/00-kurallar.png' });
+    await page.locator('#rulesClose').click();
+    assert.equal(await page.locator('#rules').isVisible(), false, 'Rules dialog should close');
+    assert.equal(await page.locator('#levelNo').innerText(), 'Eğitim 1');
+    await page.locator('#rulesOpen').click();
+    assert.equal(await page.locator('#rules').isVisible(), true, 'Help button should reopen rules');
+    await page.keyboard.press('Escape');
+
+    // 2) İpucu, geri al, yenile
     await page.locator('#hint').click();
-    assert.equal(await page.locator('.cell.preview').count(),1,'Hint missing');
-    const first=levels[0].paths[0][0];
-    await page.locator('.cell[data-r="'+first[0]+'"][data-c="'+first[1]+'"]').click({force:true});
+    const start = levels[0].paths[0][0];
+    assert.equal(await cell(page, start).getAttribute('class').then((c) => c.includes('preview')), true, 'Hint should point at BAŞLA');
+    await cell(page, start).click({ force: true });
     await page.locator('#undo').click();
-    assert.equal(await page.locator('#moves').innerText(),'0','Undo failed');
+    assert.equal(await page.locator('#moves').innerText(), '0', 'Undo failed');
     await page.locator('#restart').click();
-    const results=[];
-    for(let i=0;i<levels.length;i++){
-      assert.equal(await page.locator('#levelNo').innerText(),(i+1)+'/'+levels.length);
-      if(i===6) await page.screenshot({path:out+'/03-usta-bolum.png'});
-      for(let g=0;g<levels[i].paths.length;g++){
-        for(const [r,c] of levels[i].paths[g]){
-          await page.locator('.cell[data-r="'+r+'"][data-c="'+c+'"]').click({force:true});
-        }
-        if(i===0 && g===0) {
+
+    // 3) Tüm bölümleri dokunarak (tasarım yoluyla) oyna
+    results.levels = [];
+    for (let i = 0; i < levels.length; i++) {
+      const expected = i < TUTORIAL ? 'Eğitim ' + (i + 1) : i - TUTORIAL + 1 + '/' + (levels.length - TUTORIAL);
+      assert.equal(await page.locator('#levelNo').innerText(), expected);
+      if (i === TUTORIAL + 2) await page.screenshot({ path: out + '/01-oyun.png' });
+      if (i === TUTORIAL + 12) await page.screenshot({ path: out + '/03-usta-bolum.png' });
+      for (let g = 0; g < levels[i].paths.length; g++) {
+        for (const p of levels[i].paths[g]) await cell(page, p).click({ force: true });
+        if (i === TUTORIAL && g === 1) {
           await page.waitForTimeout(1800);
-          await page.screenshot({path:out+'/02-baglanti.png'});
+          await page.screenshot({ path: out + '/02-baglanti.png' });
         }
       }
-      assert.equal(await page.locator('#victory').isVisible(),true,'Level '+(i+1)+' did not finish');
-      results.push({level:i+1,solved:true,moves:Number(await page.locator('#moves').innerText())});
-      if(i<levels.length-1) await page.locator('#next').click();
+      assert.equal(await page.locator('#victory').isVisible(), true, 'Level ' + (i + 1) + ' did not finish');
+      results.levels.push({ level: expected, moves: Number(await page.locator('#moves').innerText()) });
+      if (i < levels.length - 1) await page.locator('#next').click();
     }
-    assert.deepEqual(errors,[],'Browser errors');
     await page.reload();
-    assert.equal(await page.locator('#levelrow button:disabled').count(),0,'Progress was not saved');
-    fs.writeFileSync(out+'/gameplay-test.json',JSON.stringify({levels:results,hint:true,undo:true,restart:true,persistence:true,errors},null,2));
-    console.log('PASS: all '+levels.length+' levels solved by pointer input; hints, undo, restart and persistence verified.');
-  } finally {await browser.close(); server.close();}
-})().catch(e=>{console.error(e);process.exit(1)});
+    assert.equal(await page.locator('#levelrow button:disabled').count(), 0, 'Progress was not saved');
+    assert.equal(await page.locator('#rules').isVisible(), false, 'Rules should not reopen for returning players');
+    assert.equal(await page.locator('#levelNo').innerText(), '20/20', 'Game should resume at the last played level');
+    await page.context().close();
+
+    // 4) Yalnızca ipucu ile her bölümü çöz: ipucu her durumda bir çözüme götürmeli
+    page = await newPage(() => localStorage.setItem('bb_rules_seen', '1'));
+    results.hintSolved = [];
+    for (let i = 0; i < levels.length; i++) {
+      const steps = await page.evaluate((i) => {
+        init(i);
+        let n = 0;
+        while (!won && n < 400) {
+          hintCell = null;
+          smartHint();
+          if (!hintCell) return -1;
+          const [r, c] = hintCell.split(',').map(Number);
+          step(r, c);
+          n++;
+        }
+        return won ? n : -1;
+      }, i);
+      assert(steps > 0, 'Hint-only play failed on level ' + (i + 1));
+      results.hintSolved.push(steps);
+    }
+
+    // 5) Farklı ama geçerli bir yol: ipucu oyuncunun yolundan devam etmeli
+    const alt = await page.evaluate(() => {
+      for (let i = 0; i < LEVELS.length; i++) {
+        init(i);
+        const l = LEVELS[i];
+        const sol = Solver.solve(l, { guided: false, budget: 1e6 });
+        const differs = sol.routes.findIndex((r, g) => JSON.stringify(r) !== JSON.stringify(l.paths[g]));
+        if (differs !== 0) continue;
+        const route = sol.routes[0];
+        for (const [r, c] of route.slice(0, -1)) step(r, c);
+        hintCell = null;
+        smartHint();
+        const last = route[route.length - 1];
+        return { level: i, ok: hintCell === last.join(',') };
+      }
+      return null;
+    });
+    assert(alt && alt.ok, 'Hint should continue an alternative valid route');
+    results.alternativeRoute = alt;
+
+    // 6) Çıkmaz: sonraki bağlantıları kapatan bir yol uyarı vermeli, ipucu o yolu işaret etmeli
+    const dead = await page.evaluate(() => {
+      for (let i = 0; i < LEVELS.length; i++) {
+        const l = LEVELS[i];
+        if (l.paths.length < 2) continue;
+        // 1. çift için sonrakileri kapatan bir rota ara
+        const n = l.n, walls = new Set(l.walls.map((p) => p.join(',')));
+        const ends = new Set(l.paths.flatMap((p, g) => (g ? [p[0].join(','), p[p.length - 1].join(',')] : [])));
+        const gates = new Set((l.gates || []).map((g) => g.at.join(',')));
+        const target = l.paths[0][l.paths[0].length - 1].join(',');
+        const need = l.checkpoints[0].map((p) => p.join(','));
+        let found = null, budget = 20000;
+        const dfs = (path, seen) => {
+          if (found || --budget < 0) return;
+          const [r, c] = path[path.length - 1];
+          for (const [dr, dc] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+            const p = [r + dr, c + dc], k = p.join(',');
+            if (p[0] < 0 || p[1] < 0 || p[0] >= n || p[1] >= n || seen.has(k) || walls.has(k) || ends.has(k) || gates.has(k)) continue;
+            if (k === target) {
+              const full = path.concat([p]);
+              if (!need.every((x) => full.some((q) => q.join(',') === x))) continue;
+              const res = Solver.solve(l, { fixed: { 0: full }, budget: 60000 });
+              if (res.status === 'unsolvable') { found = full; return; }
+              continue;
+            }
+            seen.add(k); path.push(p); dfs(path, seen); path.pop(); seen.delete(k);
+          }
+        };
+        dfs([l.paths[0][0]], new Set([l.paths[0][0].join(',')]));
+        if (!found) continue;
+        init(i);
+        for (const [r, c] of found) step(r, c);
+        const warned = document.getElementById('msg').textContent.includes('kapatıyor');
+        hintCell = null;
+        const msg = smartHint();
+        const pointsToStart = hintCell === l.paths[0][0].join(',');
+        // Yolu baştan çizmek sonrakileri sıfırlar
+        step(...l.paths[0][0]);
+        const reset = paths[0].length === 1 && active === 0;
+        return { level: i, warned, pointsToStart, reset, msg };
+      }
+      return null;
+    });
+    assert(dead, 'Could not construct a dead-end scenario');
+    assert(dead.warned, 'Blocking route should trigger a warning');
+    assert(dead.pointsToStart, 'Hint should point at the blocking route start');
+    assert(dead.reset, 'Tapping BAŞLA should restart a finished route');
+    results.deadEnd = dead;
+
+    // 7) Kristale uğramadan hedefe girilemez
+    const crystal = await page.evaluate(() => {
+      const i = LEVELS.findIndex((l) => l.checkpoints[0].length);
+      init(i);
+      const l = LEVELS[i];
+      const before = moves;
+      const end = l.paths[0][l.paths[0].length - 1];
+      // Hedefe kristalsiz ulaşmaya çalış: tasarım yolunu kristalden önce kesip hedefe komşu olana dek BFS
+      const solved = Solver.solve({ ...l, checkpoints: l.checkpoints.map(() => []) }, { guided: false, budget: 1e6 });
+      const route = solved.routes[0];
+      const skips = !l.checkpoints[0].every((cp) => route.some((p) => p.join(',') === cp.join(',')));
+      for (const [r, c] of route) step(r, c);
+      return { skips, finished: finished(0), endInPath: paths[0].some((p) => p.join(',') === end.join(',')) };
+    });
+    if (crystal.skips) assert(!crystal.finished && !crystal.endInPath, 'Target must refuse a route without its crystal');
+    await page.context().close();
+
+    // 8) v1.1 kaydı taşınmalı: eğitim eklenir, yıldızlar bölümleriyle yeni yerlerine gider
+    page = await newPage(() => {
+      if (!localStorage.getItem('bb_progress_v3'))
+        localStorage.setItem('nexus_progress_v2', JSON.stringify({ unlocked: 9, best: [500, 600, 700, 800, 900, 1000, 1100, 1200, 1300], stars: [3, 2, 3, 1, 3, 2, 3, 3, 2], legacy: 0 }));
+    });
+    const migrated = await page.evaluate(() => ({ unlocked, current, stars: stars.slice(), score, level }));
+    assert.equal(await page.locator('#rules').isVisible(), false, 'Returning players skip the rules dialog');
+    assert.deepEqual(migrated.stars.slice(0, TUTORIAL + 8), [0, 0, 0, 3, 2, 3, 1, 3, 2, 3, 3]);
+    assert.equal(migrated.stars[TUTORIAL + 16], 2, 'Old level 9 stars move with it to its new place (17)');
+    assert(migrated.unlocked >= TUTORIAL + 17, 'Migrated progress unlocks the moved level');
+    assert.equal(migrated.score, 8100, 'Score must survive migration');
+    assert.equal(migrated.level, TUTORIAL + 8, 'Resume at the first unfinished level (9)');
+    results.migration = migrated;
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.evaluate(() => init(TUTORIAL + 12));
+    await page.screenshot({ path: out + '/04-kucuk-ekran.png' });
+    await page.context().close();
+
+    assert.deepEqual(errors, [], 'Browser errors');
+    fs.writeFileSync(out + '/gameplay-test.json', JSON.stringify({ ...results, errors }, null, 2));
+    console.log('PASS: ' + levels.length + ' levels played by touch and solved by hints alone; rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence verified.');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
