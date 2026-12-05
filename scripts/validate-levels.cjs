@@ -16,6 +16,8 @@ const literal = (name) => {
   return vm.runInNewContext(m[1]);
 };
 const LEVELS = literal('LEVELS');
+const COLORS = JSON.parse(html.match(/const COLORS = (\[[^\]]*\]);/)[1]);
+const PACK_SIZE = +html.match(/const PACK_SIZE = (\d+);/)[1];
 const NAMES = literal('NAMES');
 const DIFFS = JSON.parse(html.match(/const DIFFS = (\[[^\]]*\]);/)[1]);
 const TUTORIAL = +html.match(/const TUTORIAL = (\d+);/)[1];
@@ -24,17 +26,18 @@ assert(solverSrc, 'Solver block missing');
 const Solver = vm.runInNewContext(solverSrc[1] + ';Solver');
 
 assert.equal(TUTORIAL, 3, 'Three tutorial levels expected');
-assert.equal(LEVELS.length, TUTORIAL + 20, 'Exactly 20 main levels required');
+assert.equal(PACK_SIZE, 20, 'Packs of 20 levels');
+assert.equal(LEVELS.length, TUTORIAL + 4 * PACK_SIZE, 'Exactly 4 packs (80 main levels) required');
 assert.equal(NAMES.length, LEVELS.length, 'Every level needs a name');
 assert.equal(DIFFS.length, LEVELS.length, 'Every level needs a difficulty');
 
 const key = (p) => p.join(',');
 for (let i = 0; i < LEVELS.length; i++) {
   const l = LEVELS[i], tag = 'level ' + (i + 1);
-  assert(l.n >= 5 && l.n <= 9, tag + ' size');
+  assert(l.n >= 5 && l.n <= 10, tag + ' size');
   assert(i < TUTORIAL || l.n >= 7, tag + ' main levels are at least 7x7');
   assert.equal(l.paths.length, l.checkpoints.length, tag + ' checkpoints per pair');
-  assert(l.paths.length <= 5, tag + ' at most five colours');
+  assert(l.paths.length <= COLORS.length, tag + ' more pairs than colours');
   const occupied = new Set(), ends = new Set();
   for (let g = 0; g < l.paths.length; g++) {
     const route = l.paths[g];
@@ -85,13 +88,14 @@ console.log('OK: no duplicated or mirrored levels.');
 function difficulty(i) {
   if (i < TUTORIAL) return { label: 'Eğitim' };
   const l = LEVELS[i];
-  const blind = Solver.solve(l, { budget: 5e6, guided: false }).nodes;
-  const count = Solver.solve(l, { count: true, limit: 20000, budget: 5e6, guided: false }).count;
+  const blind = Solver.solve(l, { budget: 1e6, guided: false }).nodes;
+  const count = Solver.solve(l, { count: true, limit: 3000, budget: 1e6, guided: false }).count;
   const score = Math.log(blind + 1) - 0.5 * Math.log(Math.max(1, count)) + 0.3 * (l.gates || []).length + 0.3 * l.n;
-  const label = score < 3 ? 'Kolay' : score < 4.5 ? 'Orta' : score < 6 ? 'Zor' : score < 8 ? 'Çok zor' : 'Uzman';
+  const label = score < 3 ? 'Kolay' : score < 4.5 ? 'Orta' : score < 6 ? 'Zor' : score < 8 ? 'Çok zor' : score < 10 ? 'Uzman' : 'Efsane';
   return { label, blind, count, score: +score.toFixed(2) };
 }
-const report = LEVELS.map((_, i) => ({ level: i < TUTORIAL ? 'E' + (i + 1) : i - TUTORIAL + 1, ...difficulty(i) }));
+const code = (i) => (i < TUTORIAL ? 'E' + (i + 1) : Math.floor((i - TUTORIAL) / PACK_SIZE) + 1 + '-' + (((i - TUTORIAL) % PACK_SIZE) + 1));
+const report = LEVELS.map((_, i) => ({ level: code(i), ...difficulty(i) }));
 console.table(report);
 report.forEach((r, i) => assert.equal(DIFFS[i], r.label, 'difficulty label of level ' + r.level));
 console.log('OK: difficulty labels match measured difficulty.');

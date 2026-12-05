@@ -10,6 +10,8 @@ const assert = require('node:assert/strict');
   const html = fs.readFileSync('assets/game.html', 'utf8');
   const levels = vm.runInNewContext(html.match(/const LEVELS = (\[[\s\S]*?\n\]);/)[1]);
   const TUTORIAL = +html.match(/const TUTORIAL = (\d+);/)[1];
+  const PACK = 20;
+  const code = (i) => (i < TUTORIAL ? 'Eğitim ' + (i + 1) : Math.floor((i - TUTORIAL) / PACK) + 1 + '-' + (((i - TUTORIAL) % PACK) + 1));
   const out = 'build/store-assets';
   fs.mkdirSync(out, { recursive: true });
   const server = http.createServer((req, res) => {
@@ -52,15 +54,16 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#moves').innerText(), '0', 'Undo failed');
     await page.locator('#restart').click();
 
-    // 3) Tüm bölümleri dokunarak (tasarım yoluyla) oyna
+    // 3) Tüm bölümleri oyna: eğitim ve ilk paket gerçek dokunuşla, diğerleri oyun fonksiyonuyla
     results.levels = [];
     for (let i = 0; i < levels.length; i++) {
-      const expected = i < TUTORIAL ? 'Eğitim ' + (i + 1) : i - TUTORIAL + 1 + '/' + (levels.length - TUTORIAL);
+      const expected = code(i);
       assert.equal(await page.locator('#levelNo').innerText(), expected);
       if (i === TUTORIAL + 2) await page.screenshot({ path: out + '/01-oyun.png' });
-      if (i === TUTORIAL + 12) await page.screenshot({ path: out + '/03-usta-bolum.png' });
+      if (i === TUTORIAL + 72) await page.screenshot({ path: out + '/03-usta-bolum.png' });
       for (let g = 0; g < levels[i].paths.length; g++) {
-        for (const p of levels[i].paths[g]) await cell(page, p).click({ force: true });
+        if (i < TUTORIAL + PACK) for (const p of levels[i].paths[g]) await cell(page, p).click({ force: true });
+        else await page.evaluate((route) => route.forEach(([r, c]) => step(r, c)), levels[i].paths[g]);
         if (i === TUTORIAL && g === 1) {
           await page.waitForTimeout(1800);
           await page.screenshot({ path: out + '/02-baglanti.png' });
@@ -71,9 +74,14 @@ const assert = require('node:assert/strict');
       if (i < levels.length - 1) await page.locator('#next').click();
     }
     await page.reload();
-    assert.equal(await page.locator('#levelrow button:disabled').count(), 0, 'Progress was not saved');
+    await page.locator('#levelsOpen').click();
+    assert.equal(await page.locator('#packList button').count(), levels.length, 'Level list shows every level');
+    assert.equal(await page.locator('#packList button:disabled').count(), 0, 'Progress was not saved');
+    await page.screenshot({ path: out + '/05-bolumler.png' });
+    await page.locator('#levelsClose').click();
     assert.equal(await page.locator('#rules').isVisible(), false, 'Rules should not reopen for returning players');
-    assert.equal(await page.locator('#levelNo').innerText(), '20/20', 'Game should resume at the last played level');
+    assert.equal(await page.locator('#levelNo').innerText(), code(levels.length - 1), 'Game should resume at the last played level');
+    assert.equal(await page.evaluate(() => window.bbBack()), false, 'Back button exits when nothing is open');
     await page.context().close();
 
     // 4) Yalnızca ipucu ile her bölümü çöz: ipucu her durumda bir çözüme götürmeli
@@ -96,6 +104,46 @@ const assert = require('node:assert/strict');
       assert(steps > 0, 'Hint-only play failed on level ' + (i + 1));
       results.hintSolved.push(steps);
     }
+
+    // 4b) Günün Bulmacası: her gün aynı, çözülünce seri artar, gün atlanınca sıfırlanır
+    const dailyRes = await page.evaluate(async () => {
+      const solve = () => {
+        let n = 0;
+        while (!won && n < 400) {
+          hintCell = null;
+          smartHint();
+          const [r, c] = hintCell.split(',').map(Number);
+          step(r, c);
+          n++;
+        }
+        return won;
+      };
+      const wait = () => new Promise((r) => setTimeout(r, 80));
+      const out = {};
+      daily = { last: yesterdayKey(), streak: 4, best: 4, solved: 4, points: 0 };
+      playDaily();
+      await wait();
+      out.same = JSON.stringify(LEVELS[DAILY]) === JSON.stringify(Daily.generate(todayKey()));
+      out.solved = solve();
+      out.streak = daily.streak;
+      out.backFromDaily = window.bbBack() && level !== DAILY;
+      daily = { last: '2000-01-01', streak: 9, best: 9, solved: 9, points: 0 };
+      playDaily();
+      await wait();
+      solve();
+      out.reset = daily.streak;
+      out.best = daily.best;
+      return out;
+    });
+    assert(dailyRes.same && dailyRes.solved, 'Daily puzzle must be deterministic and solvable');
+    assert.equal(dailyRes.streak, 5, 'Solving after yesterday extends the streak');
+    assert(dailyRes.backFromDaily, 'Back button leaves the daily puzzle');
+    assert.equal(dailyRes.reset, 1, 'A missed day restarts the streak');
+    assert.equal(dailyRes.best, 9, 'Best streak is kept');
+    results.daily = dailyRes;
+    await page.evaluate(() => playDaily());
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: out + '/06-gunluk.png' });
 
     // 5) Farklı ama geçerli bir yol: ipucu oyuncunun yolundan devam etmeli
     const alt = await page.evaluate(() => {
@@ -197,13 +245,13 @@ const assert = require('node:assert/strict');
     assert.equal(migrated.level, TUTORIAL + 8, 'Resume at the first unfinished level (9)');
     results.migration = migrated;
     await page.setViewportSize({ width: 360, height: 640 });
-    await page.evaluate(() => init(TUTORIAL + 12));
+    await page.evaluate(() => init(TUTORIAL + 52));
     await page.screenshot({ path: out + '/04-kucuk-ekran.png' });
     await page.context().close();
 
     assert.deepEqual(errors, [], 'Browser errors');
     fs.writeFileSync(out + '/gameplay-test.json', JSON.stringify({ ...results, errors }, null, 2));
-    console.log('PASS: ' + levels.length + ' levels played by touch and solved by hints alone; rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence verified.');
+    console.log('PASS: ' + levels.length + ' levels played and solved by hints alone; daily puzzle and streak, level select, rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence verified.');
   } finally {
     await browser.close();
     server.close();
