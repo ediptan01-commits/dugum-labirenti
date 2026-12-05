@@ -42,6 +42,7 @@ jobs:
           rm -f test/widget_test.dart
           sed -i 's/android:label="dugum_labirenti"/android:label="Blok Birleştirme"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/android:label="Düğüm Labirenti"/android:label="Blok Birleştirme"/' android/app/src/main/AndroidManifest.xml
+          python3 scripts/configure_android.py
 
       - name: Oyun ikonunu Android uygulamasına uygula
         run: |

@@ -1,8 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Oyun dikey ekran için tasarlandı.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      systemNavigationBarColor: Color(0xFFE7F0FF),
+      systemNavigationBarIconBrightness: Brightness.dark,
+    ),
+  );
   runApp(const DugumLabirentiApp());
 }
 
@@ -40,6 +52,12 @@ class _GamePageState extends State<GamePage> {
       ..setBackgroundColor(const Color(0xFFE7F0FF))
       ..setNavigationDelegate(
         NavigationDelegate(
+          // Oyun çevrimdışıdır; paket dışındaki hiçbir adrese gidilmez.
+          onNavigationRequest: (request) {
+            final url = request.url;
+            final local = url.startsWith('file:') || url.startsWith('about:') || url.startsWith('data:');
+            return local ? NavigationDecision.navigate : NavigationDecision.prevent;
+          },
           onPageFinished: (_) {
             if (mounted) setState(() => _loading = false);
           },
@@ -52,31 +70,52 @@ class _GamePageState extends State<GamePage> {
             }
           },
         ),
-      )
-      ..loadFlutterAsset('assets/game.html');
+      );
+    final platform = _controller.platform;
+    if (platform is AndroidWebViewController) {
+      // Telefonun yazı boyutu ayarı tahta düzenini bozmasın.
+      platform.setTextZoom(100);
+      platform.setMediaPlaybackRequiresUserGesture(false);
+    }
+    _controller.loadFlutterAsset('assets/game.html');
+  }
+
+  /// Geri tuşu önce oyundaki açık pencereyi kapatır; kapatacak bir şey yoksa uygulamadan çıkar.
+  Future<void> _handleBack() async {
+    try {
+      final result = await _controller.runJavaScriptReturningResult(
+        'window.bbBack ? window.bbBack() : false',
+      );
+      if (result == true || result.toString() == 'true') return;
+    } catch (_) {}
+    await SystemNavigator.pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFE7F0FF),
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        child: Stack(
-          children: [
-            WebViewWidget(controller: _controller),
-            if (_loading)
-              const Center(child: CircularProgressIndicator()),
-            if (_error != null)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text('Oyun açılamadı: $_error',
-                      textAlign: TextAlign.center),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBack();
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFE7F0FF),
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: Stack(
+            children: [
+              WebViewWidget(controller: _controller),
+              if (_loading) const Center(child: CircularProgressIndicator()),
+              if (_error != null)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text('Oyun açılamadı: $_error', textAlign: TextAlign.center),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

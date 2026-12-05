@@ -1358,6 +1358,15 @@ document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape" && !$("rules").hidden) closeRules();
 });
 
+/* Android geri tuşu: açık bir pencere varsa onu kapatır (Flutter tarafı çağırır). */
+window.bbBack = () => {
+  if (!$("rules").hidden) {
+    closeRules();
+    return true;
+  }
+  return false;
+};
+
 init(current);
 let rulesSeen = false;
 try {
