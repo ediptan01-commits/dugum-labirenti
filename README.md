@@ -1,6 +1,31 @@
-# Düğüm Labirenti NEXUS 2.0
+# Blok Birleştirme
 
-20 bölümlü Android Flutter/WebView bulmaca oyunu. Tek parça kanallar, beyaz numaralı bloklar, kristaller, enerji kapıları, ses efektleri ve ilerleme kaydı.
+Android için Flutter/WebView bulmaca oyunu (depo adı: `dugum-labirenti`). 3 eğitim bölümü, 4 pakette 80 bölüm (Başlangıç, Kıvrımlar, Kapılar, Usta; 7×7'den 10×10'a, 6 renge kadar) ve her gün yeni bir **Günün Bulmacası** içerir. Numaralı beyaz blokları sırayla bağlarsın; yollar kendi renginin kristalinden geçmek zorunda, kapılar ise önceki bağlantılar bitince açılır.
+
+## Oyun içeriği
+
+- **Oyunun tamamı tek dosyada:** `assets/game.html`. Stil, bölüm verisi, çözücü ve oyun mantığı burada; Flutter (`lib/main.dart`) bu dosyayı yalnızca WebView'da açar.
+- **Çözücü** (`Solver`, `SOLVER BEGIN/END` arası): oyuncunun o anki tahtasından devam eden geçerli bir çözüm arar. Üç yerde kullanılır:
+  - 💡 İpucu oyuncunun kendi yolundan devam eder.
+  - Bir yol sonraki bağlantıları kapatırsa oyuncu uyarılır.
+  - Doğrulama betiği her bölümün çözülebildiğini bununla kontrol eder.
+- **Günün Bulmacası** (`Daily`, `DAILY BEGIN/END` arası): tarih tohumlu, herkes için aynı bulmacayı cihazda üretir, çözücüyle en sıkı adayı seçer; seri `bb_daily_v1` içinde tutulur.
+- **Kayıt:** `bb_progress_v3` (localStorage). v1.1'in `nexus_progress_v2` kaydı ilk açılışta bir kez taşınır. Eğitim bölümleri eklenir; 9–20. bölümlerin yıldız ve puanları `LEGACY_ORDER` ile yeni yerlerine gider.
+- **Zorluk etiketleri ölçülerek belirlenir:** kör arama eforu ve çözüm sayısı. `scripts/validate-levels.cjs` etiketlerin ölçümle uyuştuğunu denetler ve rapor tablosunu basar.
+
+## Testler
+
+```sh
+node scripts/validate-levels.cjs   # veri bütünlüğü, çözülebilirlik, kopya bölüm yok, zorluk raporu
+node scripts/test-game.cjs         # Playwright ile gerçek oynanış testi ve mağaza ekran görüntüleri (build/store-assets)
+```
+
+`test-game.cjs` şunları doğrular:
+- Bütün bölümler dokunarak oynanabiliyor.
+- Her bölüm yalnızca ipucu düğmesiyle çözülebiliyor.
+- Kurallar penceresi, farklı ama geçerli yollar, çıkmaz uyarısı ve yol düzeltme çalışıyor.
+- Kristale uğramadan hedefe girilemiyor.
+- Eski kayıt taşınıyor ve oyun kaldığı yerden devam ediyor.
 
 ## GitHub Actions
 
@@ -39,7 +64,7 @@ Sırları ekledikten sonra Actions bölümünden workflow'u yeniden çalıştır
 ## Kimlik ve sürüm
 
 - Uygulama kimliği: `com.teknolojix.dugum_labirenti` (Flutter'ın `--org com.teknolojix` + proje adı sonucu)
-- Sürüm: `1.1.0+2` (her Play yüklemesinde `+` sonrası sayı artırılmalı)
+- Sürüm: `1.3.0+4` (her Play yüklemesinde `+` sonrası sayı artırılmalı)
 - Google Play'e ilk kayıt öncesinde kimliği kesinleştir. İlk yüklemeden sonra kimlik değiştirilemez.
 - İlk AAB yüklemesi için Play Console'da `Yeni uygulama oluştur` ekranını tamamla.
 

@@ -19,13 +19,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: On bölümün veri bütünlüğünü doğrula
+      - name: Bölümleri ve çözülebilirliği doğrula
         run: node scripts/validate-levels.cjs
       - name: Tarayıcı test araçlarını hazırla
         run: |
           npm install --prefix "$RUNNER_TEMP/game-qa" playwright
           "$RUNNER_TEMP/game-qa/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Tüm bölümleri oyna ve mağaza ekranlarını al
+      - name: Tüm bölümleri oyna, ipucu ve kayıt senaryolarını test et, mağaza ekranlarını al
         env:
           NODE_PATH: ${{ runner.temp }}/game-qa/node_modules
         run: node scripts/test-game.cjs

@@ -1,4 +1,4 @@
-# Blok Birleştirme — Google Play kapalı test hazırlığı
+# Blok Birleştirme — Google Play hazırlığı
 
 ## Mağaza metinleri
 
@@ -13,10 +13,13 @@ Blok Birleştirme, renkli enerji yollarını doğru sırayla birleştirdiğin bi
 
 Aynı numaralı BAŞLA ve HEDEF bloklarını birbirine bağla. Her bağlantıda engelleri aş, enerji kristallerinden geç ve yolların kesişmesine izin verme. Bir hattı tamamladığında sonraki bağlantı etkinleşir.
 
-- 20 oynanabilir bölüm
+- 4 pakette 80 bölüm: Başlangıç, Kıvrımlar, Kapılar ve 10×10'luk Usta paketi
+- Her gün yeni bir Günün Bulmacası ve 🔥 seri sayacı
+- Kuralları adım adım öğreten 3 eğitim bölümü
+- Senin çizdiğin yoldan devam eden akıllı ipucu
 - Bölüm başına 3 yıldız ve en iyi puan kaydı
 - Renkli bağlantılar, engeller ve enerji kristalleri
-- Hamle geri alma, yenileme ve ipucu
+- Hamle geri alma, yol düzeltme ve yenileme
 - Puan kazanma ve ilerleme kaydı
 - Çevrimdışı oynanış
 
@@ -24,11 +27,24 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 
 **Destek e-postası:** teknolojixx01@gmail.com
 
-## Kapalı test sürümü
+## 1.3.0 sürüm notları (Play Console "Bu sürümdeki yenilikler", tr-TR)
+
+```
+• 60 yeni bölüm: Kıvrımlar, Kapılar ve 10×10 Usta paketleri (toplam 80)
+• Her gün yeni Günün Bulmacası ve 🔥 seri sayacı
+• 3 eğitim bölümü ve "Nasıl oynanır?" ekranı
+• İpucu artık senin çizdiğin yoldan devam ediyor
+• Yol sonraki bağlantıları kapatırsa uyarı
+• Bitmiş yolu BAŞLA'ya dokunup yeniden çiz
+• Paketli bölüm seçimi, yıldızlar ve kutlamalar
+• Kaldığın yerden devam; ilerlemen korunur
+```
+
+## Sürüm bilgileri
 
 - **Görünen ad:** Blok Birleştirme
 - **Paket adı:** `com.teknolojix.dugum_labirenti` — mevcut build yapılandırmasından; Play Console'da ilk yüklemede kontrol et.
-- **Sürüm:** `1.1.0+2`
+- **Sürüm:** `1.3.0+4`
 - **Yükleme dosyası:** GitHub Actions'taki `Blok-Birlestirme-PLAY-SIGNED-AAB` artifact içindeki `app-release.aab`.
 - **Telefon testi:** `Blok-Birlestirme-SIGNED-APK` artifact içindeki `app-release.apk`.
 - **İmzalama:** Play upload anahtarıyla imzalı olmalı; GitHub release doğrulama raporunu kontrol et.
@@ -43,7 +59,7 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 5. 512×512 uygulama simgesi, 1024×500 özellik grafiği ve en az iki **gerçek oyun ekran görüntüsü** yükle. Önceki temsili/üretilmiş görselleri gerçek ekran görüntüsü olarak kullanma.
 6. **Kapalı test** sürümüne imzalı AAB'yi yükle. İlk yüklemede Google Play App Signing yönergelerini takip et.
 7. Test kullanıcılarını ekle ve katılım bağlantısını paylaş. Hesabın 12 test kullanıcısı/14 gün koşuluna tabiyse Play Console'daki şartları tamamla.
-8. Kapalı test cihazlarında kurulum, 20 bölüm, kayıt, geri alma, yeniden başlatma, ipucu, ses ve ekran uyumunu denetle.
+8. Test cihazlarında kurulum, 3 eğitim + 80 bölüm, günlük bulmaca, kayıt, geri alma, yol düzeltme, ipucu, ses ve ekran uyumunu denetle. v1.1 yüklü bir cihazda güncelleme yapıp ilerlemenin korunduğunu da kontrol et.
 
 ## Güvenlik
 
