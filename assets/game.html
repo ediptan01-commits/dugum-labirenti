@@ -89,7 +89,7 @@ body{color:#172a49;background:radial-gradient(circle at 10% 0,#d6e5ff 0,transpar
 
 /* Bölüm seçimi */
 .levels-sheet{padding-top:14px}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.sheet-head{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:-14px -18px 4px;padding:12px 18px 8px;background:#fbfcff;border-radius:20px 20px 0 0}
 .sheet-head h2{margin:0}
 .xbtn{width:34px;height:34px;border-radius:50%;border:1px solid #d6e0f0;background:#fff;color:#2a4675;font-size:16px;font-weight:900;cursor:pointer}
 .pack{margin:12px 0 4px}
@@ -98,7 +98,7 @@ body{color:#172a49;background:radial-gradient(circle at 10% 0,#d6e5ff 0,transpar
 .pack-note{font-size:11.5px;color:#5c7293;margin:2px 0 6px}
 .pack-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
 .pack-grid .levelpick:disabled{opacity:.5}
-.levelpick.done{background:linear-gradient(145deg,#fffdf4,#fff1c9)}
+.levelpick.done:not(.current){background:linear-gradient(145deg,#fffdf4,#fff1c9)}
 
 /* Kutlama */
 .confetti{position:fixed;top:-12px;z-index:10003;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:confettiFall var(--d,1.9s) cubic-bezier(.2,.6,.4,1) forwards}
