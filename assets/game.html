@@ -1,5 +1,5 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#0c1227"><title>Blok Birleştirme</title><style>
-/* Blok Birleştirme — tek katmanlı stil sayfası */
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#0c1227"><title>Zincir Bağla</title><style>
+/* Zincir Bağla — tek katmanlı stil sayfası */
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden}
 body{color:#172a49;background:radial-gradient(circle at 10% 0,#d6e5ff 0,transparent 42%),linear-gradient(160deg,#f1f6ff,#dfeaff 67%,#e9e6ff);font-family:system-ui,-apple-system,sans-serif;overscroll-behavior:none}
@@ -146,8 +146,8 @@ body{color:#172a49;background:radial-gradient(circle at 10% 0,#d6e5ff 0,transpar
 <main class="shell">
   <header class="heading">
     <div>
-      <div class="eyebrow">NEXUS • ZİNCİR REAKSİYON</div>
-      <h1>⚡ Blok Birleştirme</h1>
+      <div class="eyebrow">ZEKA BULMACASI</div>
+      <h1>⚡ Zincir Bağla</h1>
       <p>Aynı numaralı beyaz blokları sırayla bağla — yollar kesişmesin!</p>
     </div>
     <div class="headtools">
@@ -758,7 +758,7 @@ const NAMES = [
   "Beşli Ağ",
   "Usta Düğüm",
   "Enerji Kapıları",
-  "NEXUS Finali",
+  "Büyük Final",
   "Yeni Devre",
   "Kıvrımlı Hat",
   "Kilitli Kavşak",
@@ -768,7 +768,7 @@ const NAMES = [
   "Üçlü Kilit",
   "Kapalı Devre",
   "Tam Kapsama",
-  "NEXUS Efsane",
+  "Efsane Zincir",
   "Yılan Yolu",
   "Dolambaç",
   "Kıvrık Dere",
@@ -1091,7 +1091,7 @@ function finishDaily() {
     "📅 GÜNÜN BULMACASI ÇÖZÜLDÜ!",
     st,
     (gained ? gained + " puan · " : "") + "🔥 " + daily.streak + " gün seri",
-    "🧩 Blok Birleştirme · Günün Bulmacası (" + shareDate() + ")\n" + starText(st) + " · 🔥 " + daily.streak + " gün seri",
+    "🔗 Zincir Bağla · Günün Bulmacası (" + shareDate() + ")\n" + starText(st) + " · 🔥 " + daily.streak + " gün seri",
   );
   say(daily.streak > 1 ? "🔥 Serin " + daily.streak + " gün! Yarın yeni bulmacada görüşürüz." : "🎉 Harika! Yarın yeni bulmaca gelecek; serini başlattın.");
 }
@@ -1126,7 +1126,7 @@ function finishLevel() {
     gained + " puan" + (improved ? (prev ? " · yeni rekor!" : "") : " · rekor: " + prev),
     isTutorial(level)
       ? ""
-      : "🧩 Blok Birleştirme · " +
+      : "🔗 Zincir Bağla · " +
           (last ? "Tüm " + MAIN_COUNT + " bölümü bitirdim! 👑" : levelCode(level) + " bölümünü geçtim") +
           "\n" +
           starText(st) +
@@ -1719,7 +1719,7 @@ function openLevels() {
     let got = 0;
     for (let i = from; i < from + count; i++) got += stars[i] || 0;
     box.innerHTML =
-      '<div class="pack-head"><span>' + title + "</span><small>⭐ " + got + "/" + count * 3 + "</small></div>" +
+      '<div class="pack-head"><span>' + title + "</span><small>" + count + " bölüm · ⭐ " + got + "/" + count * 3 + "</small></div>" +
       (note ? '<div class="pack-note">' + note + "</div>" : "");
     const grid = document.createElement("div");
     grid.className = "pack-grid";

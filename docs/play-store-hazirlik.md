@@ -1,15 +1,17 @@
-# Blok Birleştirme — Google Play hazırlığı
+# Zincir Bağla — Google Play hazırlığı
 
 ## Mağaza metinleri
 
-**Uygulama adı:** Blok Birleştirme
+**Uygulama adı (Play başlığı, 30 karakter):** Zincir Bağla: Zeka Bulmacası
+
+**Telefonda görünen ad:** Zincir Bağla
 
 **Kısa açıklama (80 karakteri aşmaz):**
-Numaralı blokları bağla, engelleri aş ve enerji zincirini tamamla!
+Yolları sırayla bağla, kristallerden geç: 80 bölüm zeka bulmacası, reklamsız
 
 **Tam açıklama:**
 
-Blok Birleştirme, renkli enerji yollarını doğru sırayla birleştirdiğin bir mantık ve bulmaca oyunudur.
+Zincir Bağla, renkli enerji yollarını doğru sırayla birleştirdiğin bir mantık ve bulmaca oyunudur.
 
 Aynı numaralı BAŞLA ve HEDEF bloklarını birbirine bağla. Her bağlantıda engelleri aş, enerji kristallerinden geç ve yolların kesişmesine izin verme. Bir hattı tamamladığında sonraki bağlantı etkinleşir.
 
@@ -26,6 +28,14 @@ Aynı numaralı BAŞLA ve HEDEF bloklarını birbirine bağla. Her bağlantıda 
 Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu başlat!
 
 **Destek e-postası:** teknolojixx01@gmail.com
+
+## 1.4.0 sürüm notları (Play Console "Bu sürümdeki yenilikler", tr-TR)
+
+```
+• Oyunun yeni adı: Zincir Bağla!
+• Bölüm seçiminde her paketin bölüm sayısı görünüyor
+• Küçük iyileştirmeler
+```
 
 ## 1.3.1 sürüm notları (Play Console "Bu sürümdeki yenilikler", tr-TR)
 
@@ -50,17 +60,17 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 
 ## Sürüm bilgileri
 
-- **Görünen ad:** Blok Birleştirme
+- **Görünen ad:** Zincir Bağla
 - **Paket adı:** `com.teknolojix.dugum_labirenti` — mevcut build yapılandırmasından; Play Console'da ilk yüklemede kontrol et.
-- **Sürüm:** `1.3.1+5`
-- **Yükleme dosyası:** GitHub Actions'taki `Blok-Birlestirme-PLAY-SIGNED-AAB` artifact içindeki `app-release.aab`.
-- **Telefon testi:** `Blok-Birlestirme-SIGNED-APK` artifact içindeki `app-release.apk`.
+- **Sürüm:** `1.4.0+6`
+- **Yükleme dosyası:** GitHub Actions'taki `Zincir-Bagla-PLAY-SIGNED-AAB` artifact içindeki `app-release.aab`.
+- **Telefon testi:** `Zincir-Bagla-SIGNED-APK` artifact içindeki `app-release.apk`.
 - **İmzalama:** Play upload anahtarıyla imzalı olmalı; GitHub release doğrulama raporunu kontrol et.
-- **Oyun ikonu:** Beş Android yoğunluğunda paketlenmiş; mağaza için `Blok-Birlestirme-RELEASE-VERIFICATION` artifact içindeki 512×512 PNG mevcut.
+- **Oyun ikonu:** Beş Android yoğunluğunda paketlenmiş; mağaza için `Zincir-Bagla-RELEASE-VERIFICATION` artifact içindeki 512×512 PNG mevcut.
 
 ## Play Console yapılacaklar
 
-1. Uygulamayı **Oyun** türünde, Türkçe, **Blok Birleştirme** adıyla aç.
+1. Uygulamayı **Oyun** türünde, Türkçe, **Zincir Bağla: Zeka Bulmacası** adıyla aç. (Mevcut uygulamada başlığı Ana mağaza girişi sayfasından değiştir; paket adı aynı kalır.)
 2. Gizlilik politikası için **herkese açık HTTPS bağlantısı** ekle. Kaynak dosyası `docs/index.html`; GitHub Pages dağıtımı ve erişilebilirlik doğrulanmadan URL'yi Play Console'a yazma.
 3. Veri güvenliği formunu uygulamanın gerçek davranışına göre yanıtla. Çevrimdışı WebView oyunu; hesap, reklam, analitik ve sunucu trafiği eklenip eklenmediğini yeniden kontrol et.
 4. İçerik derecelendirmesi, hedef kitle, reklam beyanı, uygulama erişimi, ülke/bölge ve iletişim bilgilerini tamamla.

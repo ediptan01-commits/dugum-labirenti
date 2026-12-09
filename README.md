@@ -1,4 +1,4 @@
-# Blok Birleştirme
+# Zincir Bağla (eski adı: Blok Birleştirme)
 
 Android için Flutter/WebView bulmaca oyunu (depo adı: `dugum-labirenti`). 3 eğitim bölümü, 4 pakette 80 bölüm (Başlangıç, Kıvrımlar, Kapılar, Usta; 7×7'den 10×10'a, 6 renge kadar) ve her gün yeni bir **Günün Bulmacası** içerir. Numaralı beyaz blokları sırayla bağlarsın; yollar kendi renginin kristalinden geçmek zorunda, kapılar ise önceki bağlantılar bitince açılır.
 
@@ -31,9 +31,9 @@ node scripts/test-game.cjs         # Playwright ile gerçek oynanış testi ve m
 
 [Android derlemeleri](https://github.com/ediptan01-commits/dugum-labirenti/actions)
 
-- **Dugum-Labirenti-TEST-APK**: test için; Play Store'a yüklenmez.
-- **Dugum-Labirenti-PLAY-SIGNED-AAB**: yalnızca gerçek ve özel bir upload key tanımlandıysa oluşturulur.
-- **Dugum-Labirenti-SIGNED-APK**: aynı özel anahtarla imzalanan dağıtım APK'sı.
+- **Zincir-Bagla-TEST-APK**: test için; Play Store'a yüklenmez.
+- **Zincir-Bagla-PLAY-SIGNED-AAB**: yalnızca gerçek ve özel bir upload key tanımlandıysa oluşturulur.
+- **Zincir-Bagla-SIGNED-APK**: aynı özel anahtarla imzalanan dağıtım APK'sı.
 
 ## İlk Google Play yükleme imzası
 
@@ -59,12 +59,12 @@ GitHub deposunda **Settings → Secrets and variables → Actions → New reposi
 3. `PLAY_KEY_PASSWORD` — `upload` anahtarının parolası.
 4. `PLAY_KEY_ALIAS` — `upload`.
 
-Sırları ekledikten sonra Actions bölümünden workflow'u yeniden çalıştır. Başarılı çalışmada **Dugum-Labirenti-PLAY-SIGNED-AAB** indir. Workflow `jarsigner -verify` ile AAB imzasını da doğrular.
+Sırları ekledikten sonra Actions bölümünden workflow'u yeniden çalıştır. Başarılı çalışmada **Zincir-Bagla-PLAY-SIGNED-AAB** indir. Workflow `jarsigner -verify` ile AAB imzasını da doğrular.
 
 ## Kimlik ve sürüm
 
 - Uygulama kimliği: `com.teknolojix.dugum_labirenti` (Flutter'ın `--org com.teknolojix` + proje adı sonucu)
-- Sürüm: `1.3.1+5` (her Play yüklemesinde `+` sonrası sayı artırılmalı)
+- Sürüm: `1.4.0+6` (her Play yüklemesinde `+` sonrası sayı artırılmalı)
 - Google Play'e ilk kayıt öncesinde kimliği kesinleştir. İlk yüklemeden sonra kimlik değiştirilemez.
 - İlk AAB yüklemesi için Play Console'da `Yeni uygulama oluştur` ekranını tamamla.
 

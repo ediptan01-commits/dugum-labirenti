@@ -1,4 +1,4 @@
-name: Blok Birleştirme Android APK ve Play AAB
+name: Zincir Bağla Android APK ve Play AAB
 
 on:
   push:
@@ -40,8 +40,8 @@ jobs:
         run: |
           flutter create --platforms android --project-name dugum_labirenti --org com.teknolojix .
           rm -f test/widget_test.dart
-          sed -i 's/android:label="dugum_labirenti"/android:label="Blok Birleştirme"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/android:label="Düğüm Labirenti"/android:label="Blok Birleştirme"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="dugum_labirenti"/android:label="Zincir Bağla"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="Düğüm Labirenti"/android:label="Zincir Bağla"/' android/app/src/main/AndroidManifest.xml
           python3 scripts/configure_android.py
 
       - name: Oyun ikonunu Android uygulamasına uygula
@@ -63,7 +63,7 @@ jobs:
       - name: Test APK'yi yükle (Play Store için değil)
         uses: actions/upload-artifact@v4
         with:
-          name: Blok-Birlestirme-TEST-APK
+          name: Zincir-Bagla-TEST-APK
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
 
@@ -137,7 +137,7 @@ jobs:
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Blok-Birlestirme-SIGNED-APK
+          name: Zincir-Bagla-SIGNED-APK
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
 
@@ -145,7 +145,7 @@ jobs:
         if: steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Blok-Birlestirme-PLAY-SIGNED-AAB
+          name: Zincir-Bagla-PLAY-SIGNED-AAB
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
@@ -153,7 +153,7 @@ jobs:
         if: always() && steps.signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Blok-Birlestirme-RELEASE-VERIFICATION
+          name: Zincir-Bagla-RELEASE-VERIFICATION
           path: |
             build/release-verification.json
             build/apk-signature.txt
