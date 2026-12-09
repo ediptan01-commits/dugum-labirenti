@@ -1,6 +1,6 @@
-# Blok Birleştirme
+# Zincir Bağla (eski adı: Blok Birleştirme)
 
-Android için Flutter/WebView bulmaca oyunu (depo adı: `dugum-labirenti`). 3 eğitim bölümü, 4 pakette 80 bölüm (Başlangıç, Kıvrımlar, Kapılar, Usta; 7×7'den 10×10'a, 6 renge kadar) ve her gün yeni bir **Günün Bulmacası** içerir. Numaralı beyaz blokları sırayla bağlarsın; yollar kendi renginin kristalinden geçmek zorunda, kapılar ise önceki bağlantılar bitince açılır.
+Android için Flutter/WebView bulmaca oyunu (depo adı: `dugum-labirenti`). 3 eğitim bölümü, 7 pakette 140 bölüm (Başlangıç, Kıvrımlar, Kapılar, Usta, Köprüler, Oklar, Portallar; 7×7'den 10×10'a, 6 renge kadar), her gün yeni bir **Günün Bulmacası**, **sonsuz mod**, günlük görevler, rozetler ve temalar içerir. Numaralı beyaz blokları sırayla bağlarsın; yollar kendi renginin kristalinden geçmek zorunda, kapılar ise önceki bağlantılar bitince açılır.
 
 ## Oyun içeriği
 
@@ -11,6 +11,9 @@ Android için Flutter/WebView bulmaca oyunu (depo adı: `dugum-labirenti`). 3 e�
   - Doğrulama betiği her bölümün çözülebildiğini bununla kontrol eder.
 - **Günün Bulmacası** (`Daily`, `DAILY BEGIN/END` arası): tarih tohumlu, herkes için aynı bulmacayı cihazda üretir, çözücüyle en sıkı adayı seçer; seri `bb_daily_v1` içinde tutulur.
 - **Kayıt:** `bb_progress_v3` (localStorage). v1.1'in `nexus_progress_v2` kaydı ilk açılışta bir kez taşınır. Eğitim bölümleri eklenir; 9–20. bölümlerin yıldız ve puanları `LEGACY_ORDER` ile yeni yerlerine gider.
+- **Mekanikler:** köprü (`bridges`, iki yol dik geçer, köprüde dönülmez), tek yön oku (`arrows`, `d`: 0 yukarı, 1 aşağı, 2 sol, 3 sağ) ve portal (`portals`, eş hücreler; yol girince eşinden çıkar). Kurallar `scripts/level-rules.cjs` ile tasarım yollarında, çözücüde ve oyunda aynıdır.
+- **Sonsuz mod:** `Daily.random(spec, seed)` cihazda mekanikli bölüm üretir; açılan paketlerin mekanikleri karışır. Kayıt `bb_endless_v1`.
+- **Görevler, rozetler, temalar:** `bb_quests_v1`, `bb_stats_v1`, `bb_badges_v1`, `bb_theme_v1`.
 - **Zorluk etiketleri ölçülerek belirlenir:** kör arama eforu ve çözüm sayısı. `scripts/validate-levels.cjs` etiketlerin ölçümle uyuştuğunu denetler ve rapor tablosunu basar.
 
 ## Testler
@@ -31,9 +34,9 @@ node scripts/test-game.cjs         # Playwright ile gerçek oynanış testi ve m
 
 [Android derlemeleri](https://github.com/ediptan01-commits/dugum-labirenti/actions)
 
-- **Dugum-Labirenti-TEST-APK**: test için; Play Store'a yüklenmez.
-- **Dugum-Labirenti-PLAY-SIGNED-AAB**: yalnızca gerçek ve özel bir upload key tanımlandıysa oluşturulur.
-- **Dugum-Labirenti-SIGNED-APK**: aynı özel anahtarla imzalanan dağıtım APK'sı.
+- **Zincir-Bagla-TEST-APK**: test için; Play Store'a yüklenmez.
+- **Zincir-Bagla-PLAY-SIGNED-AAB**: yalnızca gerçek ve özel bir upload key tanımlandıysa oluşturulur.
+- **Zincir-Bagla-SIGNED-APK**: aynı özel anahtarla imzalanan dağıtım APK'sı.
 
 ## İlk Google Play yükleme imzası
 
@@ -59,12 +62,12 @@ GitHub deposunda **Settings → Secrets and variables → Actions → New reposi
 3. `PLAY_KEY_PASSWORD` — `upload` anahtarının parolası.
 4. `PLAY_KEY_ALIAS` — `upload`.
 
-Sırları ekledikten sonra Actions bölümünden workflow'u yeniden çalıştır. Başarılı çalışmada **Dugum-Labirenti-PLAY-SIGNED-AAB** indir. Workflow `jarsigner -verify` ile AAB imzasını da doğrular.
+Sırları ekledikten sonra Actions bölümünden workflow'u yeniden çalıştır. Başarılı çalışmada **Zincir-Bagla-PLAY-SIGNED-AAB** indir. Workflow `jarsigner -verify` ile AAB imzasını da doğrular.
 
 ## Kimlik ve sürüm
 
 - Uygulama kimliği: `com.teknolojix.dugum_labirenti` (Flutter'ın `--org com.teknolojix` + proje adı sonucu)
-- Sürüm: `1.3.1+5` (her Play yüklemesinde `+` sonrası sayı artırılmalı)
+- Sürüm: `1.5.0+7` (her Play yüklemesinde `+` sonrası sayı artırılmalı)
 - Google Play'e ilk kayıt öncesinde kimliği kesinleştir. İlk yüklemeden sonra kimlik değiştirilemez.
 - İlk AAB yüklemesi için Play Console'da `Yeni uygulama oluştur` ekranını tamamla.
 

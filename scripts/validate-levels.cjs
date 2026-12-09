@@ -3,6 +3,7 @@
 const vm = require('node:vm');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const { checkDesign } = require('./level-rules.cjs');
 
 const html = fs.readFileSync('assets/game.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/);
@@ -27,7 +28,8 @@ const Solver = vm.runInNewContext(solverSrc[1] + ';Solver');
 
 assert.equal(TUTORIAL, 3, 'Three tutorial levels expected');
 assert.equal(PACK_SIZE, 20, 'Packs of 20 levels');
-assert.equal(LEVELS.length, TUTORIAL + 4 * PACK_SIZE, 'Exactly 4 packs (80 main levels) required');
+const PACK_COUNT = (html.match(/const PACKS = \[([\s\S]*?)\n\];/)[1].match(/name:/g) || []).length;
+assert.equal(LEVELS.length, TUTORIAL + PACK_COUNT * PACK_SIZE, 'Every pack needs ' + PACK_SIZE + ' levels');
 assert.equal(NAMES.length, LEVELS.length, 'Every level needs a name');
 assert.equal(DIFFS.length, LEVELS.length, 'Every level needs a difficulty');
 
@@ -38,35 +40,11 @@ for (let i = 0; i < LEVELS.length; i++) {
   assert(i < TUTORIAL || l.n >= 7, tag + ' main levels are at least 7x7');
   assert.equal(l.paths.length, l.checkpoints.length, tag + ' checkpoints per pair');
   assert(l.paths.length <= COLORS.length, tag + ' more pairs than colours');
-  const occupied = new Set(), ends = new Set();
-  for (let g = 0; g < l.paths.length; g++) {
-    const route = l.paths[g];
-    assert(route.length >= 2, tag + ' route too short');
-    for (let j = 0; j < route.length; j++) {
-      const p = route[j], k = key(p);
-      assert(p[0] >= 0 && p[0] < l.n && p[1] >= 0 && p[1] < l.n, tag + ' cell outside board');
-      assert(!occupied.has(k), tag + ' route overlap ' + k);
-      occupied.add(k);
-      if (j > 0) assert.equal(Math.abs(p[0] - route[j - 1][0]) + Math.abs(p[1] - route[j - 1][1]), 1, tag + ' route disconnected');
-    }
-    ends.add(key(route[0]));
-    ends.add(key(route[route.length - 1]));
-    for (const cp of l.checkpoints[g]) {
-      const idx = route.findIndex((p) => key(p) === key(cp));
-      assert(idx > 0 && idx < route.length - 1, tag + ' crystal must be inside its route');
-    }
-  }
-  for (const p of l.walls) assert(!occupied.has(key(p)), tag + ' wall blocks solution');
-  for (const gate of l.gates || []) {
-    assert(gate.after >= 0 && gate.after < l.paths.length - 1, tag + ' gate trigger invalid');
-    const owner = l.paths.findIndex((r) => r.some((p) => key(p) === key(gate.at)));
-    assert(owner > gate.after, tag + ' gate must sit on a later route than its trigger');
-    assert(!ends.has(key(gate.at)), tag + ' gate on an endpoint');
-  }
+  checkDesign(l, tag);
   const res = Solver.solve(l, { budget: 2e6 });
   assert.equal(res.status, 'solved', tag + ' solver could not solve the level');
 }
-console.log('OK: ' + LEVELS.length + ' levels — routes, walls, crystals, gates and solver check.');
+console.log('OK: ' + LEVELS.length + ' levels (' + PACK_COUNT + ' packs) — routes, walls, crystals, gates, bridges, arrows, portals and solver check.');
 
 // Aynı bulmacanın döndürülmüş/aynalanmış kopyası olmamalı.
 const transforms = [

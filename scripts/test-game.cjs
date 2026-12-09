@@ -61,6 +61,13 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#levelNo').innerText(), expected);
       if (i === TUTORIAL + 2) await page.screenshot({ path: out + '/01-oyun.png' });
       if (i === TUTORIAL + 72) await page.screenshot({ path: out + '/03-usta-bolum.png' });
+      if (levels.length > TUTORIAL + 125 && (i === TUTORIAL + 85 || i === TUTORIAL + 105 || i === TUTORIAL + 125)) {
+        const half = Math.ceil(levels[i].paths.length / 2);
+        for (let g = 0; g < half; g++) await page.evaluate((route) => route.forEach(([r, c]) => step(r, c)), levels[i].paths[g]);
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: out + '/' + { 88: '08-kopru', 108: '09-ok', 128: '10-portal' }[i] + '.png' });
+        await page.evaluate(() => init(level));
+      }
       for (let g = 0; g < levels[i].paths.length; g++) {
         if (i < TUTORIAL + PACK) for (const p of levels[i].paths[g]) await cell(page, p).click({ force: true });
         else await page.evaluate((route) => route.forEach(([r, c]) => step(r, c)), levels[i].paths[g]);
@@ -301,9 +308,83 @@ const assert = require('node:assert/strict');
     await page.screenshot({ path: out + '/07-paylas.png' });
     await page.context().close();
 
+    // 10) Yeni mekanikler: yanlış yönde ok, köprüde dönme, portal ışınlanması reddedilir/çalışır
+    page = await newPage(() => localStorage.setItem('bb_rules_seen', '1'));
+    const mech = await page.evaluate(() => {
+      const out = {};
+      // Ok: 5x5 tahta, (2,2) sağa ok
+      LEVELS[ENDLESS] = { n: 5, paths: [[[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]]], walls: [], checkpoints: [[]], arrows: [{ at: [2, 2], d: 3 }] };
+      init(ENDLESS);
+      step(2, 0); step(2, 1); step(1, 1); step(1, 2);
+      const before = paths[0].length;
+      step(2, 2); // (1,2)'den aşağı: ok sağa bakıyor, girilemez
+      out.arrowBlocked = paths[0].length === before;
+      // Köprü: 1. yol (2,0)->(2,4) yatay, 2. yol (0,2)->(4,2) dikey, (2,2) köprü
+      LEVELS[ENDLESS] = { n: 5, paths: [[[2, 0], [2, 1], [2, 2], [2, 3], [2, 4]], [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2]]], walls: [], checkpoints: [[], []], bridges: [[2, 2]] };
+      init(ENDLESS);
+      step(2, 0); step(2, 1); step(2, 2);
+      const b0 = paths[0].length;
+      step(1, 2); // köprüde dönmeye çalış
+      out.bridgeTurnBlocked = paths[0].length === b0;
+      [[2, 3], [2, 4]].forEach(([r, c]) => step(r, c));
+      [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2]].forEach(([r, c]) => step(r, c));
+      out.bridgeCrossWon = won;
+      // Portal: (2,1) ve (2,3) eş; yol (2,0)->(2,1)=>(2,3)->(2,4), (2,2) duvar
+      LEVELS[ENDLESS] = { n: 5, paths: [[[2, 0], [2, 1], [2, 3], [2, 4]]], walls: [[2, 2]], checkpoints: [[]], portals: [[[2, 1], [2, 3]]] };
+      init(ENDLESS);
+      step(2, 0); step(2, 1);
+      out.teleported = paths[0].map((p) => p.join(',')).join(' ');
+      step(2, 4);
+      out.portalWon = won;
+      out.portalMoves = moves;
+      out.portalOpt = optimalMoves(level);
+      return out;
+    });
+    assert(mech.arrowBlocked, 'Arrow cell must refuse entry against its direction');
+    assert(mech.bridgeTurnBlocked, 'Paths cannot turn on a bridge');
+    assert(mech.bridgeCrossWon, 'Two paths cross on a bridge');
+    assert.equal(mech.teleported, '2,0 2,1 2,3', 'Portal teleports to its pair');
+    assert(mech.portalWon && mech.portalMoves === mech.portalOpt, 'Portal level solves with optimal moves: ' + JSON.stringify(mech));
+    results.mechanics = mech;
+
+    // 11) Sonsuz mod, görevler, rozetler ve temalar
+    const solvedBefore = await page.evaluate(() => endless.solved);
+    await page.locator('#endlessOpen').click();
+    await page.locator('#endlessList button').nth(1).click();
+    await page.waitForFunction(() => level === ENDLESS && !$('msg').textContent.includes('hazırlanıyor'));
+    const endlessRes = await page.evaluate(() => {
+      let k = 0;
+      while (!won && k < 600) {
+        hintCell = null;
+        smartHint();
+        const [r, c] = hintCell.split(',').map(Number);
+        step(r, c);
+        k++;
+      }
+      return { won, solved: endless.solved, next: $('next').textContent, quests: quests.ids.length, prog: quests.prog };
+    });
+    assert(endlessRes.won && endlessRes.solved === solvedBefore + 1 && endlessRes.next.includes('Yeni bulmaca'), 'Endless puzzle solved: ' + JSON.stringify(endlessRes));
+    assert.equal(endlessRes.quests, 3, 'Three daily quests');
+    await page.locator('#next').click();
+    await page.waitForFunction(() => level === ENDLESS && !won && !$('msg').textContent.includes('hazırlanıyor'));
+    assert.equal(await page.evaluate(() => window.bbBack() && level !== ENDLESS), true, 'Back leaves endless mode');
+    await page.evaluate(() => {
+      stars = LEVELS.slice(0, LEVEL_COUNT).map(() => 3);
+      saveProgress();
+    });
+    await page.locator('#goalsOpen').click();
+    assert.equal(await page.locator('#questList .quest').count(), 3);
+    await page.locator('#themeList button', { hasText: 'Gece' }).click();
+    assert.equal(await page.evaluate(() => document.body.classList.contains('theme-night')), true, 'Theme applies');
+    await page.screenshot({ path: out + '/11-hedefler.png' });
+    await page.locator('#goalsClose').click();
+    await page.screenshot({ path: out + '/12-gece-temasi.png' });
+    results.endless = endlessRes;
+    await page.context().close();
+
     assert.deepEqual(errors, [], 'Browser errors');
     fs.writeFileSync(out + '/gameplay-test.json', JSON.stringify({ ...results, errors }, null, 2));
-    console.log('PASS: ' + levels.length + ' levels played and solved by hints alone; daily puzzle and streak, level select, rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence, share and review prompts verified.');
+    console.log('PASS: ' + levels.length + ' levels played and solved by hints alone; daily puzzle and streak, level select, rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence, share and review prompts, bridges, arrows, portals, endless mode, quests and themes verified.');
   } finally {
     await browser.close();
     server.close();

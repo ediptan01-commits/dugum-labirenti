@@ -11,7 +11,7 @@ root = next((p for p in (Path("android/build.gradle.kts"), Path("android/build.g
 if root is None:
     raise SystemExit("Missing generated android/build.gradle(.kts)")
 block = '''
-// Blok Birleştirme: release lint analizi eklentide çöktüğü için kapalı.
+// Zincir Bağla: release lint analizi eklentide çöktüğü için kapalı.
 subprojects {
     tasks.configureEach {
         if (name.startsWith("lintVital")) {
