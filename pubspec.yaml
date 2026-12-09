@@ -1,7 +1,7 @@
 name: dugum_labirenti
 description: Zincir Bağla Android bulmaca oyunu
 publish_to: none
-version: 1.4.0+6
+version: 1.5.0+7
 
 environment:
   sdk: '>=3.5.0 <4.0.0'

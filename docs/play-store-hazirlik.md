@@ -7,7 +7,7 @@
 **Telefonda görünen ad:** Zincir Bağla
 
 **Kısa açıklama (80 karakteri aşmaz):**
-Yolları sırayla bağla, kristallerden geç: 80 bölüm zeka bulmacası, reklamsız
+Yolları sırayla bağla: 140 bölüm, köprü, ok, portal ve sonsuz mod. Reklamsız
 
 **Tam açıklama:**
 
@@ -15,8 +15,12 @@ Zincir Bağla, renkli enerji yollarını doğru sırayla birleştirdiğin bir ma
 
 Aynı numaralı BAŞLA ve HEDEF bloklarını birbirine bağla. Her bağlantıda engelleri aş, enerji kristallerinden geç ve yolların kesişmesine izin verme. Bir hattı tamamladığında sonraki bağlantı etkinleşir.
 
-- 4 pakette 80 bölüm: Başlangıç, Kıvrımlar, Kapılar ve 10×10'luk Usta paketi
-- Her gün yeni bir Günün Bulmacası ve 🔥 seri sayacı
+- 7 pakette 140 bölüm: Başlangıç, Kıvrımlar, Kapılar, Usta, Köprüler, Oklar ve Portallar
+- Yeni mekanikler: üst üste geçen 🌉 köprüler, tek yön ➡️ okları ve ışınlayan 🌀 portallar
+- ♾️ Sonsuz mod: Kolay, Orta ve Zor zorlukta bitmeyen yeni bulmacalar
+- Her gün yeni bir Günün Bulmacası, 🔥 seri sayacı ve hamle rekoru
+- 🎯 Günlük görevler, 🏅 rozetler ve yıldızla açılan 6 tema
+- Her bağlantıda yükselen notalar, titreşim ve zincir reaksiyonu
 - Kuralları adım adım öğreten 3 eğitim bölümü
 - Senin çizdiğin yoldan devam eden akıllı ipucu
 - Bölüm başına 3 yıldız ve en iyi puan kaydı
@@ -28,6 +32,16 @@ Aynı numaralı BAŞLA ve HEDEF bloklarını birbirine bağla. Her bağlantıda 
 Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu başlat!
 
 **Destek e-postası:** teknolojixx01@gmail.com
+
+## 1.5.0 sürüm notları (Play Console "Bu sürümdeki yenilikler", tr-TR)
+
+```
+• 60 yeni bölüm, 3 yeni mekanik: 🌉 Köprüler, ➡️ Oklar, 🌀 Portallar
+• ♾️ Sonsuz mod: Kolay, Orta, Zor; bulmacalar hiç bitmiyor
+• 🎯 Günlük görevler, 🏅 19 rozet ve yıldızla açılan 6 tema
+• Günün Bulmacası'nda hamle rekoru
+• Zincir melodisi, titreşim ve bölüm sonu zincir reaksiyonu
+```
 
 ## 1.4.0 sürüm notları (Play Console "Bu sürümdeki yenilikler", tr-TR)
 
@@ -62,7 +76,7 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 
 - **Görünen ad:** Zincir Bağla
 - **Paket adı:** `com.teknolojix.dugum_labirenti` — mevcut build yapılandırmasından; Play Console'da ilk yüklemede kontrol et.
-- **Sürüm:** `1.4.0+6`
+- **Sürüm:** `1.5.0+7`
 - **Yükleme dosyası:** GitHub Actions'taki `Zincir-Bagla-PLAY-SIGNED-AAB` artifact içindeki `app-release.aab`.
 - **Telefon testi:** `Zincir-Bagla-SIGNED-APK` artifact içindeki `app-release.apk`.
 - **İmzalama:** Play upload anahtarıyla imzalı olmalı; GitHub release doğrulama raporunu kontrol et.
