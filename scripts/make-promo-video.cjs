@@ -85,7 +85,7 @@ window.renderStage=(t)=>{
   $('hook').style.opacity=clamp(t/.3)*clamp((3.1-t)/.3);
   const hs=$('hook').querySelector('.grad');hs.style.display='inline-block';hs.style.transform='scale('+(0.6+0.4*ease((t-.5)/.45))+')';hs.style.opacity=clamp((t-.5)/.3);
   $('hook').querySelector('.sub').style.opacity=clamp((t-1.2)/.3);
-  const b=BANNERS.find(x=>t>=x[0]-.2&&t<x[1]);
+  const b=BANNERS.filter(x=>t>=x[0]-.2&&t<x[1]).pop();
   const bn=$('banner');
   if(b){bn.querySelector('.t').textContent=b[2];bn.querySelector('.s').textContent=b[3];const k=clamp((t-b[0]+.2)/.25);bn.style.opacity=gameOn*k;bn.style.transform='translateY('+(-14*(1-ease(k)))+'px) scale('+(0.92+0.08*ease(k))+')';}else bn.style.opacity=0;
   const o=$('outro'),ok=t-22.1;o.style.opacity=clamp(ok/.4);
