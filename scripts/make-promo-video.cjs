@@ -68,7 +68,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#141a4a
 <iframe id="game" src="/game"></iframe>
 <div id="touch"></div>
 <div id="banner" class="ov"><div class="t"></div><div class="s"></div></div>
-<div id="hook" class="ov"><div class="big">Bu bulmacayı<br><span class="grad">çözebilir misin?</span></div><div class="sub">Kural basit: yollar <b>kesişmeyecek</b>.</div></div>
+<div id="hook" class="ov"><div class="big">Bu bulmacayı<br><span class="grad">çözebilir misin?</span></div><div class="sub">Kural basit: yollar <b>kesişmeyecek</b>.<br><span style="font-size:13px;color:#c7d0ff">(Tek istisna: 🌉 köprüler)</span></div></div>
 <div id="outro" class="ov"><div class="icon">${icon}</div><div class="name grad">Zincir Bağla</div><div class="eyebrow">ZEKA BULMACASI</div>
 <div class="feat">${LEVELS.length - TUTORIAL} bölüm · 🌉 köprü · ➡️ ok · 🌀 portal<br>♾️ sonsuz mod · 📅 günün bulmacası</div>
 <div class="cta">Sen kaçıncı bölümde<br>takılırsın?</div><div class="store">▶ Google Play'de ücretsiz</div></div>
@@ -76,7 +76,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#141a4a
 <script>
 const clamp=(x)=>Math.max(0,Math.min(1,x)),ease=(x)=>1-Math.pow(1-clamp(x),3);
 const win=(t,a,b,f=.35)=>clamp((t-a)/f)*clamp((b-t)/f);
-const BANNERS=[[3.0,10.4,"1→1, 2→2, 3→3","SIRAYLA BAĞLA"],[10.4,11.5,"Kolay mı? 😏","BİR DE BUNA BAK"],[11.5,14.5,"🌉 KÖPRÜLER","YOLLAR ÜST ÜSTE GEÇER"],[14.5,17.4,"🌀 PORTALLAR","BİR UÇTAN GİR, ÖBÜRÜNDEN ÇIK"],[17.4,20.7,"⚡ UZMAN BÖLÜM","KÖPRÜ + OK + PORTAL BİR ARADA"],[20.7,21.9,"MÜKEMMEL! 🏆","BÜTÜN ZİNCİRLER BAĞLANDI"]];
+const BANNERS=[[3.0,10.4,"1→1, 2→2, 3→3","SIRAYLA BAĞLA"],[10.4,11.3,"Kolay mı? 😏","BİR DE BUNA BAK"],[11.3,14.3,"🌉 KÖPRÜLER","YOLLAR SADECE KÖPRÜDE KESİŞİR"],[14.3,17.3,"🌀 PORTALLAR","BİR UÇTAN GİR, ÖBÜRÜNDEN ÇIK"],[17.3,20.7,"⚡ UZMAN BÖLÜM","KÖPRÜ + OK + PORTAL BİR ARADA"],[20.7,21.9,"MÜKEMMEL! 🏆","BÜTÜN ZİNCİRLER BAĞLANDI"]];
 window.renderStage=(t)=>{
   const $=(id)=>document.getElementById(id);
   $('rays').style.transform='rotate('+(t*6)+'deg)';
