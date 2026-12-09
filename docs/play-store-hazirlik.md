@@ -7,7 +7,7 @@
 **Telefonda görünen ad:** Zincir Bağla
 
 **Kısa açıklama (80 karakteri aşmaz):**
-Yolları sırayla bağla: 140 bölüm, köprü, ok, portal ve sonsuz mod. Ücretsiz!
+Yolları sırayla bağla: 140 bölüm, köprü, ok, portal ve sonsuz mod.
 
 **Tam açıklama:**
 
