@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:in_app_review/in_app_review.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
@@ -50,6 +54,7 @@ class _GamePageState extends State<GamePage> {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFFE7F0FF))
+      ..addJavaScriptChannel('BBNative', onMessageReceived: (m) => _onGameMessage(m.message))
       ..setNavigationDelegate(
         NavigationDelegate(
           // Oyun çevrimdışıdır; paket dışındaki hiçbir adrese gidilmez.
@@ -78,6 +83,24 @@ class _GamePageState extends State<GamePage> {
       platform.setMediaPlaybackRequiresUserGesture(false);
     }
     _controller.loadFlutterAsset('assets/game.html');
+  }
+
+  /// Oyundan gelen istekler: sonucu paylaşma ve Play puan penceresi.
+  Future<void> _onGameMessage(String raw) async {
+    try {
+      final msg = jsonDecode(raw);
+      if (msg is! Map) return;
+      switch (msg['type']) {
+        case 'share':
+          final text = msg['text'];
+          if (text is String && text.isNotEmpty && text.length < 1000) {
+            await SharePlus.instance.share(ShareParams(text: text));
+          }
+        case 'review':
+          final review = InAppReview.instance;
+          if (await review.isAvailable()) await review.requestReview();
+      }
+    } catch (_) {}
   }
 
   /// Geri tuşu önce oyundaki açık pencereyi kapatır; kapatacak bir şey yoksa uygulamadan çıkar.
