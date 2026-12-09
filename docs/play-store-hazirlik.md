@@ -33,6 +33,16 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 
 **Destek e-postası:** teknolojixx01@gmail.com
 
+## 1.5.1 sürüm notları (Play Console "Bu sürümdeki yenilikler", tr-TR)
+
+```
+<tr-TR>
+• Alt menü düğmeleri artık her ekrana sığıyor (büyük yazı boyutu dahil)
+• 60 yeni bölüm: 🌉 Köprüler, ➡️ Oklar, 🌀 Portallar
+• ♾️ Sonsuz mod, 🎯 günlük görevler, 🏅 rozetler ve temalar
+</tr-TR>
+```
+
 ## 1.5.0 sürüm notları (Play Console "Bu sürümdeki yenilikler", tr-TR)
 
 ```
@@ -76,7 +86,7 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 
 - **Görünen ad:** Zincir Bağla
 - **Paket adı:** `com.teknolojix.dugum_labirenti` — mevcut build yapılandırmasından; Play Console'da ilk yüklemede kontrol et.
-- **Sürüm:** `1.5.0+7`
+- **Sürüm:** `1.5.1+8`
 - **Yükleme dosyası:** GitHub Actions'taki `Zincir-Bagla-PLAY-SIGNED-AAB` artifact içindeki `app-release.aab`.
 - **Telefon testi:** `Zincir-Bagla-SIGNED-APK` artifact içindeki `app-release.apk`.
 - **İmzalama:** Play upload anahtarıyla imzalı olmalı; GitHub release doğrulama raporunu kontrol et.
