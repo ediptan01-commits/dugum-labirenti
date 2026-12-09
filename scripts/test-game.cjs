@@ -249,9 +249,61 @@ const assert = require('node:assert/strict');
     await page.screenshot({ path: out + '/04-kucuk-ekran.png' });
     await page.context().close();
 
+    // 9) Paylaş düğmesi ve puan isteme: Flutter kanalına doğru mesajlar gitmeli
+    page = await newPage(() => {
+      localStorage.setItem('bb_rules_seen', '1');
+      window.__native = [];
+      window.BBNative = { postMessage: (m) => window.__native.push(JSON.parse(m)) };
+    });
+    const native2 = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const reviews = () => window.__native.filter((m) => m.type === 'review').length;
+      const out = { before: 0 };
+      for (let i = 0; i < 14; i++) {
+        init(TUTORIAL + i);
+        const l = LEVELS[level];
+        for (let g = 0; g < l.paths.length; g++) for (const [r, c] of l.paths[g]) step(r, c);
+        if (!won) return { won: false, at: i };
+        await wait(i === 9 || i === 13 ? 1800 : 50);
+        if (i === 8) {
+          await wait(1800);
+          out.before = reviews();
+        }
+        if (i === 9) out.reviews = reviews();
+      }
+      out.won = true;
+      out.again = reviews();
+      out.asked = localStorage.getItem('bb_review_v1');
+      return out;
+    });
+    assert(native2.won, 'Design route solves the level: ' + JSON.stringify(native2));
+    assert.equal(native2.before, 0, 'No review request before 10 main levels');
+    assert.equal(native2.reviews, 1, 'Review requested once after the 10th+ main level with 3 stars');
+    assert.equal(native2.again, 1, 'Review is not requested again before the next milestone');
+    assert.equal(native2.asked, '1');
+    await page.locator('#shareBtn').click();
+    const shared = await page.evaluate(() => window.__native.filter((m) => m.type === 'share').pop());
+    assert(shared && shared.text.includes('1-14 bölümünü geçtim') && shared.text.includes('★★★'), 'Share text names the level and stars: ' + JSON.stringify(shared));
+    assert(shared.text.includes('https://play.google.com/store/apps/details?id=com.teknolojix.dugum_labirenti'), 'Share text links the store');
+    await page.evaluate(() => {
+      daily = { last: '2000-01-01', streak: 0, best: 0, solved: 0, points: 0 };
+      playDaily();
+    });
+    await page.waitForTimeout(200);
+    await page.evaluate(() => {
+      const l = LEVELS[level];
+      for (let g = 0; g < l.paths.length; g++) for (const [r, c] of l.paths[g]) step(r, c);
+    });
+    await page.locator('#shareBtn').click();
+    const sharedDaily = await page.evaluate(() => window.__native.filter((m) => m.type === 'share').pop().text);
+    assert(sharedDaily.includes('Günün Bulmacası') && sharedDaily.includes('🔥 1 gün seri'), 'Daily share text: ' + sharedDaily);
+    results.native = { ...native2, shared: shared.text, sharedDaily };
+    await page.screenshot({ path: out + '/07-paylas.png' });
+    await page.context().close();
+
     assert.deepEqual(errors, [], 'Browser errors');
     fs.writeFileSync(out + '/gameplay-test.json', JSON.stringify({ ...results, errors }, null, 2));
-    console.log('PASS: ' + levels.length + ' levels played and solved by hints alone; daily puzzle and streak, level select, rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence verified.');
+    console.log('PASS: ' + levels.length + ' levels played and solved by hints alone; daily puzzle and streak, level select, rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence, share and review prompts verified.');
   } finally {
     await browser.close();
     server.close();

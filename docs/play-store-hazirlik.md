@@ -27,6 +27,14 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 
 **Destek e-postası:** teknolojixx01@gmail.com
 
+## 1.3.1 sürüm notları (Play Console "Bu sürümdeki yenilikler", tr-TR)
+
+```
+• Sonucunu paylaş: bölüm ve Günün Bulmacası sonrası 📤 Paylaş düğmesi
+• Oyunu beğendiysen uygulamadan çıkmadan puan verebilirsin
+• Küçük iyileştirmeler
+```
+
 ## 1.3.0 sürüm notları (Play Console "Bu sürümdeki yenilikler", tr-TR)
 
 ```
@@ -44,7 +52,7 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 
 - **Görünen ad:** Blok Birleştirme
 - **Paket adı:** `com.teknolojix.dugum_labirenti` — mevcut build yapılandırmasından; Play Console'da ilk yüklemede kontrol et.
-- **Sürüm:** `1.3.0+4`
+- **Sürüm:** `1.3.1+5`
 - **Yükleme dosyası:** GitHub Actions'taki `Blok-Birlestirme-PLAY-SIGNED-AAB` artifact içindeki `app-release.aab`.
 - **Telefon testi:** `Blok-Birlestirme-SIGNED-APK` artifact içindeki `app-release.apk`.
 - **İmzalama:** Play upload anahtarıyla imzalı olmalı; GitHub release doğrulama raporunu kontrol et.

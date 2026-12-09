@@ -68,6 +68,7 @@ body{color:#172a49;background:radial-gradient(circle at 10% 0,#d6e5ff 0,transpar
 .message{margin:0;padding:3px;text-align:center;font-size:10px;line-height:1.25;font-weight:600;color:#253f66}
 .victory{display:none;margin:1px 0;padding:6px;border:1px solid #56cc98;border-radius:14px;background:#e7fff3;color:#145d40;text-align:center;font-size:11px;font-weight:800;box-shadow:0 0 25px #4cedab40}
 .victory .stars{color:#f0a800;font-size:16px;letter-spacing:2px}
+.sharebtn{margin-left:6px;padding:3px 10px;border-radius:10px;border:1px solid #56cc98;background:#fff;color:#145d40;font-size:11px;font-weight:900;cursor:pointer}
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:2px 0}
 .actions button,.levelpick{border:1px solid #fff;color:#233a5b;background:linear-gradient(145deg,#fff,#edf3ff);font-weight:800;cursor:pointer;box-shadow:0 3px 9px #7993b953}
 .actions button{padding:10px 2px;border-radius:12px;font-size:11px}
@@ -1018,15 +1019,59 @@ function starsFor() {
   if (hintsUsed > 2) st--;
   return Math.max(1, st);
 }
-function victory(title, st, detail) {
+function victory(title, st, detail, share) {
   $("victory").innerHTML =
     title +
     '<br><span class="stars">' +
     [...starText(st)].map((x) => "<span>" + x + "</span>").join("") +
     "</span> " +
-    detail;
+    detail +
+    (share ? '<button class="sharebtn" id="shareBtn" type="button">📤 Paylaş</button>' : "");
+  if (share) $("shareBtn").onclick = () => shareResult(share);
   $("victory").style.display = "block";
   confetti(st);
+}
+
+/* Paylaşma ve puan isteme: uygulamada Flutter'a (BBNative kanalı), tarayıcıda Web API'lerine gider. */
+const STORE_URL = "https://play.google.com/store/apps/details?id=com.teknolojix.dugum_labirenti";
+function toNative(msg) {
+  try {
+    if (window.BBNative && window.BBNative.postMessage) {
+      window.BBNative.postMessage(JSON.stringify(msg));
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function shareResult(text) {
+  const full = text + "\nSen de dene 👉 " + STORE_URL;
+  if (toNative({ type: "share", text: full })) return;
+  if (navigator.share) {
+    navigator.share({ text: full }).catch(() => {});
+    return;
+  }
+  try {
+    navigator.clipboard.writeText(full).then(() => say("📋 Sonuç kopyalandı; istediğin yere yapıştır."), () => {});
+  } catch (e) {}
+}
+function shareDate() {
+  return new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+}
+/* 10. ve 30. ana bölüm bitince (iyi bir anda) bir kez Play puan penceresi istenir; gösterip göstermemeye Google karar verir. */
+const REVIEW_KEY = "bb_review_v1";
+const REVIEW_AT = [10, 30];
+function maybeAskReview(st) {
+  if (st < 2) return;
+  let asked = 0;
+  try {
+    asked = +localStorage.getItem(REVIEW_KEY) || 0;
+  } catch (e) {}
+  const solved = stars.slice(TUTORIAL, TUTORIAL + MAIN_COUNT).filter((x) => x > 0).length;
+  if (asked >= REVIEW_AT.length || solved < REVIEW_AT[asked]) return;
+  try {
+    localStorage.setItem(REVIEW_KEY, String(asked + 1));
+  } catch (e) {}
+  setTimeout(() => toNative({ type: "review" }), 1600);
 }
 function finishDaily() {
   const st = starsFor(),
@@ -1046,6 +1091,7 @@ function finishDaily() {
     "📅 GÜNÜN BULMACASI ÇÖZÜLDÜ!",
     st,
     (gained ? gained + " puan · " : "") + "🔥 " + daily.streak + " gün seri",
+    "🧩 Blok Birleştirme · Günün Bulmacası (" + shareDate() + ")\n" + starText(st) + " · 🔥 " + daily.streak + " gün seri",
   );
   say(daily.streak > 1 ? "🔥 Serin " + daily.streak + " gün! Yarın yeni bulmacada görüşürüz." : "🎉 Harika! Yarın yeni bulmaca gelecek; serini başlattın.");
 }
@@ -1074,7 +1120,21 @@ function finishLevel() {
         : st === 3
           ? "🏆 KUSURSUZ!"
           : "🏆 BÜTÜN BLOKLAR BAĞLANDI!";
-  victory(title, st, gained + " puan" + (improved ? (prev ? " · yeni rekor!" : "") : " · rekor: " + prev));
+  victory(
+    title,
+    st,
+    gained + " puan" + (improved ? (prev ? " · yeni rekor!" : "") : " · rekor: " + prev),
+    isTutorial(level)
+      ? ""
+      : "🧩 Blok Birleştirme · " +
+          (last ? "Tüm " + MAIN_COUNT + " bölümü bitirdim! 👑" : levelCode(level) + " bölümünü geçtim") +
+          "\n" +
+          starText(st) +
+          " · ⭐ " +
+          starTotal() +
+          " yıldız",
+  );
+  if (!isTutorial(level)) maybeAskReview(st);
   say(
     packDone && !last
       ? "🎉 " + PACKS[packOf(level)].name + " paketini bitirdin! Yeni paket seni bekliyor."

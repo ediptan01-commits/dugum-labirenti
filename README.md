@@ -64,7 +64,7 @@ Sırları ekledikten sonra Actions bölümünden workflow'u yeniden çalıştır
 ## Kimlik ve sürüm
 
 - Uygulama kimliği: `com.teknolojix.dugum_labirenti` (Flutter'ın `--org com.teknolojix` + proje adı sonucu)
-- Sürüm: `1.3.0+4` (her Play yüklemesinde `+` sonrası sayı artırılmalı)
+- Sürüm: `1.3.1+5` (her Play yüklemesinde `+` sonrası sayı artırılmalı)
 - Google Play'e ilk kayıt öncesinde kimliği kesinleştir. İlk yüklemeden sonra kimlik değiştirilemez.
 - İlk AAB yüklemesi için Play Console'da `Yeni uygulama oluştur` ekranını tamamla.
 
