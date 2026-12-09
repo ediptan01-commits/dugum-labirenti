@@ -71,7 +71,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#141a4a
 <div id="hook" class="ov"><div class="big">Bu bulmacayı<br><span class="grad">çözebilir misin?</span></div><div class="sub">Kural basit: yollar <b>kesişmeyecek</b>.</div></div>
 <div id="outro" class="ov"><div class="icon">${icon}</div><div class="name grad">Zincir Bağla</div><div class="eyebrow">ZEKA BULMACASI</div>
 <div class="feat">${LEVELS.length - TUTORIAL} bölüm · 🌉 köprü · ➡️ ok · 🌀 portal<br>♾️ sonsuz mod · 📅 günün bulmacası</div>
-<div class="cta">Sen kaçıncı bölümde<br>takılırsın?</div><div class="store">▶ Google Play'de ücretsiz · Reklamsız</div></div>
+<div class="cta">Sen kaçıncı bölümde<br>takılırsın?</div><div class="store">▶ Google Play'de ücretsiz</div></div>
 <div id="fade"></div>
 <script>
 const clamp=(x)=>Math.max(0,Math.min(1,x)),ease=(x)=>1-Math.pow(1-clamp(x),3);
