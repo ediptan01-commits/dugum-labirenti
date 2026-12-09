@@ -68,6 +68,8 @@ body{color:#172a49;background:radial-gradient(circle at 10% 0,#d6e5ff 0,transpar
 .message{margin:0;padding:3px;text-align:center;font-size:10px;line-height:1.25;font-weight:600;color:#253f66}
 .victory{display:none;margin:1px 0;padding:6px;border:1px solid #56cc98;border-radius:14px;background:#e7fff3;color:#145d40;text-align:center;font-size:11px;font-weight:800;box-shadow:0 0 25px #4cedab40}
 .victory .stars{color:#f0a800;font-size:16px;letter-spacing:2px}
+.board-glow{animation:boardGlow .9s ease-out}
+@keyframes boardGlow{0%{box-shadow:0 0 0 0 #7cfacaa0}40%{box-shadow:0 0 34px 10px #7cfaca90}100%{box-shadow:0 0 0 0 #7cfaca00}}
 .sharebtn{margin-left:6px;padding:3px 10px;border-radius:10px;border:1px solid #56cc98;background:#fff;color:#145d40;font-size:11px;font-weight:900;cursor:pointer}
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:2px 0}
 .actions button,.levelpick{border:1px solid #fff;color:#233a5b;background:linear-gradient(145deg,#fff,#edf3ff);font-weight:800;cursor:pointer;box-shadow:0 3px 9px #7993b953}
@@ -262,7 +264,10 @@ const NexusAudio = (() => {
     oscillator.start(start);
     oscillator.stop(start + duration + 0.03);
   }
-  function sound(name) {
+  // Zincirde her bağlantı bir üst notadan çalar (pentatonik dizi); bölüm bitince zincir melodisi.
+  const SCALE = [0, 2, 4, 7, 9, 12, 14, 16];
+  const pitch = (f, i) => f * Math.pow(2, (SCALE[Math.min(SCALE.length - 1, i | 0)] || 0) / 12);
+  function sound(name, arg) {
     switch (name) {
       case "select":
         note(450, 0.11, 0.23, "triangle", 0, 640);
@@ -283,13 +288,22 @@ const NexusAudio = (() => {
         note(1550, 0.23, 0.1, "sine", 0.16);
         break;
       case "connect":
-        note(360, 0.16, 0.22, "triangle");
-        note(520, 0.16, 0.2, "triangle", 0.11);
-        note(740, 0.22, 0.21, "sine", 0.23);
-        note(1030, 0.3, 0.14, "sine", 0.34);
+        note(pitch(360, arg), 0.16, 0.22, "triangle");
+        note(pitch(520, arg), 0.16, 0.2, "triangle", 0.11);
+        note(pitch(740, arg), 0.22, 0.21, "sine", 0.23);
+        note(pitch(1030, arg), 0.3, 0.14, "sine", 0.34);
+        break;
+      case "chain":
+        note(pitch(523, arg), 0.24, 0.17, "sine");
+        note(pitch(1047, arg), 0.18, 0.06, "sine", 0.02);
         break;
       case "win":
         [523, 659, 784, 1047, 1319].forEach((n, i) => note(n, 0.32, 0.19, "sine", i * 0.14));
+        note(1568, 0.6, 0.12, "sine", 0.75);
+        note(2093, 0.7, 0.08, "sine", 0.8);
+        break;
+      case "unlock":
+        [784, 988, 1175, 1568].forEach((n, i) => note(n, 0.22, 0.15, "triangle", i * 0.08));
         break;
       case "hint":
         note(610, 0.14, 0.17, "sine");
@@ -297,13 +311,24 @@ const NexusAudio = (() => {
         break;
     }
   }
-  async function play(name) {
+  // Titreşim: uygulamada Flutter'ın dokunsal geri bildirimi, tarayıcıda navigator.vibrate.
+  const HAPTIC = { step: "selection", select: "light", back: "selection", blocked: "light", crystal: "medium", connect: "medium", win: "heavy", unlock: "medium" };
+  const BUZZ = { light: 12, selection: 6, medium: [30, 25, 40], heavy: [50, 40, 90] };
+  function haptic(kind) {
+    if (!enabled || !kind) return;
+    if (typeof toNative === "function" && toNative({ type: "haptic", kind })) return;
+    try {
+      if (navigator.vibrate) navigator.vibrate(BUZZ[kind] || 10);
+    } catch (e) {}
+  }
+  async function play(name, arg) {
     if (name === "step") {
       const now = Date.now();
       if (now - lastStepAt < 95) return;
       lastStepAt = now;
     }
-    if (await ready()) sound(name);
+    haptic(HAPTIC[name]);
+    if (await ready()) sound(name, arg);
   }
   function toggle() {
     enabled = !enabled;
@@ -322,7 +347,7 @@ const NexusAudio = (() => {
       if (ctx && document.hidden && ctx.state === "running") ctx.suspend();
     } catch (e) {}
   });
-  return { play, toggle, update };
+  return { play, toggle, update, haptic, get enabled() { return enabled; } };
 })();
 
 const LEVELS = [
@@ -1168,7 +1193,7 @@ function chainIndex() {
   return i;
 }
 function blast(g) {
-  NexusAudio.play("connect");
+  NexusAudio.play("connect", g);
   const epoch = chainEpoch,
     sol = paths[g].map((p) => p.slice());
   if (!sol.length) return;
@@ -1242,10 +1267,6 @@ function blast(g) {
       } else clone.remove();
     }
   }
-  if (navigator.vibrate)
-    try {
-      navigator.vibrate([35, 30, 55]);
-    } catch (e) {}
 }
 
 function nexusCelebrate(g, sol) {
@@ -1281,10 +1302,35 @@ function nexusCelebrate(g, sol) {
       setTimeout(() => tile.classList.remove("connection-complete"), 850);
     }, i * 48),
   );
-  if (navigator.vibrate)
-    try {
-      navigator.vibrate([55, 35, 80]);
-    } catch (e) {}
+}
+
+/* Bölüm bitince zincir reaksiyonu: enerji bütün yollardan sırayla akar, her hat bir üst notayı çalar. */
+function chainReaction() {
+  const epoch = chainEpoch,
+    board = $("board"),
+    sols = paths.map((p) => p.map((x) => x.slice()));
+  let t = 450;
+  sols.forEach((sol, g) => {
+    setTimeout(() => {
+      if (epoch !== chainEpoch) return;
+      NexusAudio.play("chain", g);
+    }, t);
+    sol.forEach((p, i) =>
+      setTimeout(() => {
+        if (epoch !== chainEpoch) return;
+        const tile = board.querySelector('.cell[data-r="' + p[0] + '"][data-c="' + p[1] + '"]');
+        if (!tile) return;
+        tile.classList.add("charged");
+        setTimeout(() => tile.classList.remove("charged"), 420);
+      }, t + i * 28),
+    );
+    t += Math.min(520, 120 + sol.length * 28);
+  });
+  setTimeout(() => {
+    if (epoch !== chainEpoch) return;
+    board.classList.add("board-glow");
+    setTimeout(() => board.classList.remove("board-glow"), 900);
+  }, t);
 }
 
 function say(msg) {
@@ -1432,6 +1478,7 @@ function step(r, c) {
   if (paths.every((_, g) => finished(g)) && !won) {
     NexusAudio.play("win");
     won = true;
+    chainReaction();
     finishLevel();
   }
   render();

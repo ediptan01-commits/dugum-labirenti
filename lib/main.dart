@@ -85,7 +85,7 @@ class _GamePageState extends State<GamePage> {
     _controller.loadFlutterAsset('assets/game.html');
   }
 
-  /// Oyundan gelen istekler: sonucu paylaşma ve Play puan penceresi.
+  /// Oyundan gelen istekler: titreşim, sonucu paylaşma ve Play puan penceresi.
   Future<void> _onGameMessage(String raw) async {
     try {
       final msg = jsonDecode(raw);
@@ -95,6 +95,17 @@ class _GamePageState extends State<GamePage> {
           final text = msg['text'];
           if (text is String && text.isNotEmpty && text.length < 1000) {
             await SharePlus.instance.share(ShareParams(text: text));
+          }
+        case 'haptic':
+          switch (msg['kind']) {
+            case 'selection':
+              await HapticFeedback.selectionClick();
+            case 'light':
+              await HapticFeedback.lightImpact();
+            case 'medium':
+              await HapticFeedback.mediumImpact();
+            case 'heavy':
+              await HapticFeedback.heavyImpact();
           }
         case 'review':
           final review = InAppReview.instance;
