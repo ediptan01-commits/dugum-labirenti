@@ -43,6 +43,11 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('#levelNo').innerText(), 'Eğitim 1');
     await page.locator('#rulesOpen').click();
     assert.equal(await page.locator('#rules').isVisible(), true, 'Help button should reopen rules');
+    await page.locator('#privacyOpen').click();
+    assert.equal(await page.locator('#privacy').isVisible(), true, 'Privacy policy should open from the rules dialog');
+    assert.equal(await page.evaluate(() => window.bbBack()), true, 'Back button should be handled by the privacy dialog');
+    assert.equal(await page.locator('#privacy').isVisible(), false, 'Back button should close the privacy dialog');
+    assert.equal(await page.locator('#rules').isVisible(), true, 'Rules should stay open behind the privacy dialog');
     await page.keyboard.press('Escape');
 
     // 2) İpucu, geri al, yenile

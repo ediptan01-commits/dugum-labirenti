@@ -177,6 +177,8 @@ body.theme-neon .cell:not(.wall):not(.bridge):not(.portal){background:#120f26;bo
 .sheet ol{margin:0;padding-left:20px;font-size:14px;line-height:1.45}
 .sheet li{margin:5px 0}
 .sheet .tip{margin:10px 0 12px;font-size:12.5px;line-height:1.4;color:#43607f}
+.linkbtn{display:block;width:100%;min-height:40px;margin-top:6px;border:0;background:none;color:#3f5fd0;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+#privacy .sheet p{margin:4px 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #rulesClose{width:100%;padding:12px;border:0;border-radius:13px;background:#5976e9;color:#fff;font-size:15px;font-weight:900;cursor:pointer}
 
 /* Efektler */
@@ -278,6 +280,24 @@ body.theme-neon .cell:not(.wall):not(.bridge):not(.portal){background:#120f26;bo
     <p class="tip">📅 Her gün yeni bir <b>Günün Bulmacası</b> seni bekliyor; her gün çözerek 🔥 serini büyüt.</p>
     <p class="tip">⭐ Az hamleyle ve ipucusuz bitirirsen üç yıldız kazanırsın. 💡 İpucu, senin çizdiğin yoldan devam eder.</p>
     <button id="rulesClose" class="primary" type="button">Oynamaya başla</button>
+    <button id="privacyOpen" class="linkbtn" type="button">Gizlilik politikası</button>
+  </div>
+</div>
+<div id="privacy" class="modal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="privacyTitle">Gizlilik politikası</h2><button id="privacyClose" class="xbtn" type="button" aria-label="Kapat">✕</button></div>
+    <p>Zincir Bağla, Teknolojix tarafından sunulan çevrimdışı bir bulmaca oyunudur.</p>
+    <h3>Toplanan veriler</h3>
+    <p>Oyun hesap açmanı istemez, kişisel veri toplamaz ve geliştiriciye veya üçüncü taraflara veri göndermez. Reklam, analiz ve uygulama içi satın alma yoktur.</p>
+    <h3>Telefonunda kalan bilgiler</h3>
+    <p>İlerlemen, puanın, serilerin, görevlerin, rozetlerin ve ayarların yalnızca telefonunda saklanır. Uygulama verilerini Android ayarlarından temizleyerek silebilirsin. Android yedeklemesi açıksa telefonunun yedekleme ayarları ayrıca geçerlidir.</p>
+    <h3>Paylaşma ve puan verme</h3>
+    <p>Paylaş düğmesi, yalnızca sonucunu ve mağaza bağlantısını senin seçtiğin uygulamaya gönderir. Puan verme penceresini Google Play gösterir; oyun bu bilgileri toplamaz.</p>
+    <h3>İzinler ve hedef kitle</h3>
+    <p>Oyun kamera, mikrofon, konum veya kişilerine erişmez. Hedef kitlesi 18 yaş ve üzeridir.</p>
+    <h3>İletişim</h3>
+    <p>Soruların için: <b>teknolojixx01@gmail.com</b></p>
+    <p class="tip">Tam metin: ediptan01-commits.github.io/dugum-labirenti</p>
   </div>
 </div>
 <script>
@@ -2487,6 +2507,15 @@ $("rulesClose").onclick = closeRules;
 $("rules").addEventListener("click", (ev) => {
   if (ev.target === $("rules")) closeRules();
 });
+/* Gizlilik metni oyunun içinde durur; oyun internete bağlanmaz. */
+$("privacyOpen").onclick = () => {
+  $("privacy").hidden = false;
+  $("privacyClose").focus();
+};
+$("privacyClose").onclick = () => ($("privacy").hidden = true);
+$("privacy").addEventListener("click", (ev) => {
+  if (ev.target === $("privacy")) $("privacy").hidden = true;
+});
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") window.bbBack();
 });
@@ -2810,6 +2839,10 @@ for (const id of ["endless", "goals"])
   });
 
 window.bbBack = () => {
+  if (!$("privacy").hidden) {
+    $("privacy").hidden = true;
+    return true;
+  }
   if (!$("rules").hidden) {
     closeRules();
     return true;
