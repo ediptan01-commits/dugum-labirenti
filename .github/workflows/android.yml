@@ -37,8 +37,6 @@ jobs:
           cache: true
 
       - name: Android projesini oluştur
-        env:
-          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
         run: |
           flutter create --platforms android --project-name dugum_labirenti --org com.teknolojix .
           rm -f test/widget_test.dart
@@ -121,16 +119,9 @@ jobs:
           PLAY_STORE_PASSWORD: ${{ secrets.PLAY_STORE_PASSWORD }}
           PLAY_KEY_PASSWORD: ${{ secrets.PLAY_KEY_PASSWORD }}
           PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
-          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
-          ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
-          ADMOB_REWARDED_ID: ${{ secrets.ADMOB_REWARDED_ID }}
         run: |
-          if [ -z "$ADMOB_APP_ID" ] || [ -z "$ADMOB_INTERSTITIAL_ID" ] || [ -z "$ADMOB_REWARDED_ID" ]; then
-            echo "::warning::AdMob sırları eksik (ADMOB_APP_ID, ADMOB_INTERSTITIAL_ID, ADMOB_REWARDED_ID). Bu derleme Google TEST reklamları gösterir ve gelir getirmez."
-          fi
-          ADS="--dart-define=ADMOB_INTERSTITIAL_ID=$ADMOB_INTERSTITIAL_ID --dart-define=ADMOB_REWARDED_ID=$ADMOB_REWARDED_ID"
-          flutter build apk --release $ADS
-          flutter build appbundle --release $ADS
+          flutter build apk --release
+          flutter build appbundle --release
           jarsigner -verify -verbose -certs build/app/outputs/bundle/release/app-release.aab >/dev/null
           java scripts/VerifyBundle.java build/app/outputs/bundle/release/app-release.aab build/upload-certificate.der
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)

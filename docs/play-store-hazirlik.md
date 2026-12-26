@@ -136,14 +136,12 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 3. İki reklam birimi oluştur: **Geçiş (Interstitial)** ve **Ödüllü (Rewarded)**.
 4. **Gizlilik ve mesajlaşma → Avrupa düzenlemeleri (GDPR)** mesajı oluştur ve yayınla (uygulama bu mesajı AB/İngiltere/İsviçre'de kendisi gösterir). Gizlilik politikası adresi olarak `https://ediptan01-commits.github.io/dugum-labirenti/` yaz.
 
-**2) GitHub Actions sırları** (depo → Settings → Secrets and variables → Actions → New repository secret)
-| Sır | Örnek biçim | Nereden |
-|---|---|---|
-| `ADMOB_APP_ID` | `ca-app-pub-1234567890123456~1234567890` | AdMob → Uygulama ayarları → Uygulama kimliği (**~** işaretli) |
-| `ADMOB_INTERSTITIAL_ID` | `ca-app-pub-1234567890123456/1234567890` | Geçiş reklam biriminin kimliği (**/** işaretli) |
-| `ADMOB_REWARDED_ID` | `ca-app-pub-1234567890123456/0987654321` | Ödüllü reklam biriminin kimliği |
+**2) Kimlikler koda yazılı** (gizli değildir, uygulama paketinde zaten görünür)
+- Uygulama kimliği: `ca-app-pub-5866785474078079~1099151487` → `scripts/configure_android.py`
+- Geçiş reklamı: `ca-app-pub-5866785474078079/6576352219` → `lib/ads.dart`
+- Ödüllü reklam: `lib/ads.dart` içindeki `_rewarded` (boşsa ödüllü ipucu gizlenir)
 
-Sırlar yoksa derleme uyarı verir ve **Google test reklamları** gösterir (gelir yok). Test APK (debug) her zaman test reklamı gösterir. **Kendi reklamlarına asla tıklama**; hesabın kapanabilir. Telefonunda gerçek reklamla deneyeceksen AdMob → Ayarlar → Test cihazları'na telefonunu ekle.
+Yalnızca imzalı sürüm gerçek reklam gösterir; test APK (debug) her zaman Google test reklamı gösterir. **Kendi reklamlarına asla tıklama**; hesabın kapanabilir. İmzalı sürümü telefonunda deneyeceksen AdMob → Ayarlar → Test cihazları'na telefonunu ekle. Yeni reklam birimleri ilk saatte boş dönebilir.
 
 **3) Play Console beyanları**
 - **Uygulama içeriği → Reklamlar:** "Evet, uygulamam reklam içeriyor".

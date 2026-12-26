@@ -38,9 +38,10 @@ if "checkReleaseBuilds" not in text:
     text = text.replace(marker, marker + "\n" + lint, 1)
     app.write_text(text)
 
-# AdMob uygulama kimliği: GitHub sırrı ADMOB_APP_ID; yoksa Google'ın test kimliği (test reklamları).
+# AdMob uygulama kimliği (Zincir Bağla). Gizli değildir; ADMOB_APP_ID ile değiştirilebilir.
+APP_ID = "ca-app-pub-5866785474078079~1099151487"
 TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
-app_id = os.environ.get("ADMOB_APP_ID", "").strip() or TEST_APP_ID
+app_id = os.environ.get("ADMOB_APP_ID", "").strip() or APP_ID
 if not re.fullmatch(r"ca-app-pub-\d{16}~\d{10}", app_id):
     raise SystemExit("ADMOB_APP_ID biçimi hatalı (ör. ca-app-pub-1234567890123456~1234567890)")
 manifest = Path("android/app/src/main/AndroidManifest.xml")

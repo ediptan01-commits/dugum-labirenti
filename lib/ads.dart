@@ -5,16 +5,20 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-/// AdMob reklam birimleri.
+/// AdMob reklam birimleri (Zincir Bağla, Teknolojix AdMob hesabı).
 ///
-/// Gerçek kimlikler derlemede `--dart-define` ile verilir (GitHub Actions sırları).
-/// Verilmezse veya hata ayıklama derlemesinde Google'ın test reklamları kullanılır;
-/// böylece geliştirirken gerçek reklama tıklanıp hesap riske atılmaz.
+/// Kimlikler gizli değildir; uygulama paketinde zaten görünürler.
+/// Yalnızca imzalı sürüm (release) gerçek reklam gösterir; test/hata ayıklama derlemesi
+/// Google'ın test reklamlarını kullanır, böylece kendi reklamına yanlışlıkla tıklanmaz.
+/// Ödüllü birim boşsa ödüllü ipucu seçeneği gösterilmez, ipucu eskisi gibi verilir.
 class AdUnits {
   static const _testInterstitial = 'ca-app-pub-3940256099942544/1033173712';
   static const _testRewarded = 'ca-app-pub-3940256099942544/5224354917';
-  static const _interstitial = String.fromEnvironment('ADMOB_INTERSTITIAL_ID');
-  static const _rewarded = String.fromEnvironment('ADMOB_REWARDED_ID');
+  static const _interstitial = 'ca-app-pub-5866785474078079/6576352219';
+  static const _rewarded = '';
+
+  /// Ödüllü reklam kullanılabilir mi (gerçek birim tanımlı ya da test derlemesi).
+  static bool get rewardedEnabled => !kReleaseMode || _rewarded.isNotEmpty;
 
   static String get interstitial => kReleaseMode && _interstitial.isNotEmpty ? _interstitial : _testInterstitial;
   static String get rewarded => kReleaseMode && _rewarded.isNotEmpty ? _rewarded : _testRewarded;
@@ -81,7 +85,7 @@ class GameAds {
       RequestConfiguration(maxAdContentRating: MaxAdContentRating.pg),
     );
     _loadInterstitial();
-    _loadRewarded();
+    if (AdUnits.rewardedEnabled) _loadRewarded();
   }
 
   Duration _retryDelay(int attempt) => Duration(seconds: min(300, 15 * (1 << min(attempt, 5))));
