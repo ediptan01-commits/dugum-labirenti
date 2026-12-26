@@ -7,6 +7,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
+import 'ads.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Oyun dikey ekran için tasarlandı.
@@ -45,6 +47,7 @@ class GamePage extends StatefulWidget {
 
 class _GamePageState extends State<GamePage> {
   late final WebViewController _controller;
+  late final GameAds _ads = GameAds((js) => _controller.runJavaScript(js));
   bool _loading = true;
   String? _error;
 
@@ -65,6 +68,7 @@ class _GamePageState extends State<GamePage> {
           },
           onPageFinished: (_) {
             if (mounted) setState(() => _loading = false);
+            _ads.pushState();
           },
           onWebResourceError: (error) {
             if (error.isForMainFrame == true && mounted) {
@@ -83,9 +87,11 @@ class _GamePageState extends State<GamePage> {
       platform.setMediaPlaybackRequiresUserGesture(false);
     }
     _controller.loadFlutterAsset('assets/game.html');
+    // İzin formu ve reklamlar oyun açıldıktan sonra hazırlanır; oyunu bekletmez.
+    Future<void>.delayed(const Duration(milliseconds: 800), () => _ads.start());
   }
 
-  /// Oyundan gelen istekler: titreşim, sonucu paylaşma ve Play puan penceresi.
+  /// Oyundan gelen istekler: titreşim, paylaşma, Play puan penceresi ve reklamlar.
   Future<void> _onGameMessage(String raw) async {
     try {
       final msg = jsonDecode(raw);
@@ -107,6 +113,11 @@ class _GamePageState extends State<GamePage> {
             case 'heavy':
               await HapticFeedback.heavyImpact();
           }
+        case 'ad':
+          if (msg['kind'] == 'interstitial') _ads.showInterstitial();
+          if (msg['kind'] == 'rewarded') _ads.showRewarded();
+        case 'privacyOptions':
+          await _ads.showPrivacyOptions();
         case 'review':
           final review = InAppReview.instance;
           if (await review.isAvailable()) await review.requestReview();

@@ -283,12 +283,24 @@ body.theme-neon .cell:not(.wall):not(.bridge):not(.portal){background:#120f26;bo
     <button id="privacyOpen" class="linkbtn" type="button">Gizlilik politikası</button>
   </div>
 </div>
+<div id="hintAsk" class="modal" role="dialog" aria-modal="true" aria-labelledby="hintAskTitle" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="hintAskTitle">💡 İpucu</h2><button id="hintAskClose" class="xbtn" type="button" aria-label="Kapat">✕</button></div>
+    <div class="choice-list">
+      <button id="hintAd" type="button">📺 Kısa reklam izle <small>yıldız kaybı yok</small></button>
+      <button id="hintFree" type="button">💡 Hemen göster <small>yıldız ve puan düşer</small></button>
+    </div>
+  </div>
+</div>
 <div id="privacy" class="modal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" hidden>
   <div class="sheet">
     <div class="sheet-head"><h2 id="privacyTitle">Gizlilik politikası</h2><button id="privacyClose" class="xbtn" type="button" aria-label="Kapat">✕</button></div>
-    <p>Zincir Bağla, Teknolojix tarafından sunulan çevrimdışı bir bulmaca oyunudur.</p>
+    <p>Zincir Bağla, Teknolojix tarafından sunulan bir bulmaca oyunudur. Oyun internetsiz oynanır; reklamlar için internet kullanılır.</p>
     <h3>Toplanan veriler</h3>
-    <p>Oyun hesap açmanı istemez, kişisel veri toplamaz ve geliştiriciye veya üçüncü taraflara veri göndermez. Reklam, analiz ve uygulama içi satın alma yoktur.</p>
+    <p>Oyun hesap açmanı istemez; ilerlemen ve ayarların geliştiriciye gönderilmez. Analiz ve uygulama içi satın alma yoktur.</p>
+    <h3>Reklamlar</h3>
+    <p>Oyun ücretsizdir ve Google AdMob reklamlarıyla desteklenir. AdMob; reklam göstermek, ölçmek ve kötüye kullanımı önlemek için reklam kimliği, cihaz bilgileri, yaklaşık konum (IP adresinden) ve reklam etkileşimleri gibi verileri işleyebilir. Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'de kişiselleştirilmiş reklam için önce iznin istenir. Telefonunun Ayarlar → Google → Reklamlar bölümünden reklam kimliğini silebilir veya sıfırlayabilirsin. Ayrıntılar: policies.google.com/technologies/ads</p>
+    <button id="adPrivacy" class="linkbtn" type="button" hidden>Reklam gizlilik seçeneklerini değiştir</button>
     <h3>Telefonunda kalan bilgiler</h3>
     <p>İlerlemen, puanın, serilerin, görevlerin, rozetlerin ve ayarların yalnızca telefonunda saklanır. Uygulama verilerini Android ayarlarından temizleyerek silebilirsin. Android yedeklemesi açıksa telefonunun yedekleme ayarları ayrıca geçerlidir.</p>
     <h3>Paylaşma ve puan verme</h3>
@@ -1536,6 +1548,58 @@ function toNative(msg) {
   } catch (e) {}
   return false;
 }
+/* ===== Reklamlar =====
+   Yalnızca Android uygulamasında, Flutter tarafı reklam hazır olduğunu bildirince çalışır;
+   tarayıcıda ve reklam yüklenemediğinde oyun reklamsız devam eder.
+   - Geçiş reklamı: yalnızca "Sonraki"ye basınca, eğitim ve ilk 6 bölümden sonra,
+     en az 3 bölümde bir ve en az 3 dakika arayla. Bölüm ortasında asla.
+   - Ödüllü reklam: isteğe bağlı; izleyene yıldız kaybettirmeyen ipucu. */
+const ADS = { ready: { interstitial: false, rewarded: false }, privacy: false, pending: null };
+const AD_KEY = "bb_ads_v1";
+const AD_EVERY = 3,
+  AD_GAP_MS = 180000,
+  AD_FREE_LEVELS = TUTORIAL + 6;
+let adState = { wins: 0, last: 0 };
+try {
+  adState = Object.assign(adState, JSON.parse(localStorage.getItem(AD_KEY) || "{}"));
+} catch (e) {}
+function saveAds() {
+  try {
+    localStorage.setItem(AD_KEY, JSON.stringify(adState));
+  } catch (e) {}
+}
+window.bbAdsState = (st) => {
+  if (!st || typeof st !== "object") return;
+  ADS.ready.interstitial = !!(st.ready && st.ready.interstitial);
+  ADS.ready.rewarded = !!(st.ready && st.ready.rewarded);
+  ADS.privacy = !!st.privacy;
+  $("adPrivacy").hidden = !ADS.privacy;
+};
+window.bbAdResult = (kind, ok) => {
+  if (kind !== "rewarded") return;
+  const done = ADS.pending;
+  ADS.pending = null;
+  if (ok && done) done();
+  else if (!ok) say("📺 Reklam izlenmedi; ipucu verilmedi. İstersen ipucunu hemen alabilirsin.");
+};
+function showRewarded(onReward) {
+  if (!ADS.ready.rewarded || !toNative({ type: "ad", kind: "rewarded" })) return onReward && say("Şu an reklam yok; biraz sonra yeniden dene.");
+  ADS.pending = onReward;
+  ADS.ready.rewarded = false;
+}
+function maybeInterstitial() {
+  if (isTutorial(level) || (!isSpecial(level) && level < AD_FREE_LEVELS)) return false;
+  adState.wins++;
+  const now = Date.now();
+  const due = adState.wins >= AD_EVERY && now - adState.last >= AD_GAP_MS;
+  if (due && ADS.ready.interstitial && toNative({ type: "ad", kind: "interstitial" })) {
+    adState.wins = 0;
+    adState.last = now;
+    ADS.ready.interstitial = false;
+  }
+  saveAds();
+  return due;
+}
 function shareResult(text) {
   const full = text + "\nSen de dene 👉 " + STORE_URL;
   if (toNative({ type: "share", text: full })) return;
@@ -2468,17 +2532,36 @@ $("restart").onclick = () => {
   NexusAudio.play("back");
   init(level);
 };
-$("hint").onclick = () => {
+function giveHint(rewarded) {
   if (won) return;
   const msg = smartHint();
   if (!msg) return;
-  hintsUsed++;
+  if (!rewarded) hintsUsed++;
   NexusAudio.play("hint");
   render();
-  say(msg);
+  say(rewarded ? "📺 Teşekkürler! " + msg : msg);
+}
+$("hint").onclick = () => {
+  if (won) return;
+  if (!ADS.ready.rewarded) return giveHint(false);
+  $("hintAsk").hidden = false;
+  $("hintAd").focus();
+};
+$("hintAskClose").onclick = () => ($("hintAsk").hidden = true);
+$("hintAsk").addEventListener("click", (ev) => {
+  if (ev.target === $("hintAsk")) $("hintAsk").hidden = true;
+});
+$("hintFree").onclick = () => {
+  $("hintAsk").hidden = true;
+  giveHint(false);
+};
+$("hintAd").onclick = () => {
+  $("hintAsk").hidden = true;
+  showRewarded(() => giveHint(true));
 };
 $("next").onclick = () => {
   if (!won) return;
+  maybeInterstitial();
   if (isDaily(level)) init(current);
   else if (isEndless(level)) playEndless(endless.diff);
   else init(level === LEVEL_COUNT - 1 ? TUTORIAL : level + 1);
@@ -2507,12 +2590,13 @@ $("rulesClose").onclick = closeRules;
 $("rules").addEventListener("click", (ev) => {
   if (ev.target === $("rules")) closeRules();
 });
-/* Gizlilik metni oyunun içinde durur; oyun internete bağlanmaz. */
+/* Gizlilik metni oyunun içinde durur (internet olmadan da okunur). */
 $("privacyOpen").onclick = () => {
   $("privacy").hidden = false;
   $("privacyClose").focus();
 };
 $("privacyClose").onclick = () => ($("privacy").hidden = true);
+$("adPrivacy").onclick = () => toNative({ type: "privacyOptions" });
 $("privacy").addEventListener("click", (ev) => {
   if (ev.target === $("privacy")) $("privacy").hidden = true;
 });
@@ -2839,6 +2923,10 @@ for (const id of ["endless", "goals"])
   });
 
 window.bbBack = () => {
+  if (!$("hintAsk").hidden) {
+    $("hintAsk").hidden = true;
+    return true;
+  }
   if (!$("privacy").hidden) {
     $("privacy").hidden = true;
     return true;

@@ -14,6 +14,7 @@ Android için Flutter/WebView bulmaca oyunu (depo adı: `dugum-labirenti`). 3 e�
 - **Mekanikler:** köprü (`bridges`, iki yol dik geçer, köprüde dönülmez), tek yön oku (`arrows`, `d`: 0 yukarı, 1 aşağı, 2 sol, 3 sağ) ve portal (`portals`, eş hücreler; yol girince eşinden çıkar). Kurallar `scripts/level-rules.cjs` ile tasarım yollarında, çözücüde ve oyunda aynıdır.
 - **Sonsuz mod:** `Daily.random(spec, seed)` cihazda mekanikli bölüm üretir; açılan paketlerin mekanikleri karışır. Kayıt `bb_endless_v1`.
 - **Görevler, rozetler, temalar:** `bb_quests_v1`, `bb_stats_v1`, `bb_badges_v1`, `bb_theme_v1`.
+- **Reklamlar (AdMob):** `lib/ads.dart` izin formu (UMP), geçiş ve ödüllü reklamı yükler; ne zaman gösterileceğine `game.html` karar verir (bölüm aralarında 3 bölümde bir / 3 dk arayla, ilk 6 bölüm reklamsız; isteğe bağlı ödüllü ipucu). Sayaç `bb_ads_v1`. Gerçek kimlikler GitHub sırlarından gelir (`ADMOB_APP_ID`, `ADMOB_INTERSTITIAL_ID`, `ADMOB_REWARDED_ID`); yoksa test reklamları. Ayrıntı: `docs/play-store-hazirlik.md`.
 - **Zorluk etiketleri ölçülerek belirlenir:** kör arama eforu ve çözüm sayısı. `scripts/validate-levels.cjs` etiketlerin ölçümle uyuştuğunu denetler ve rapor tablosunu basar.
 
 ## Testler

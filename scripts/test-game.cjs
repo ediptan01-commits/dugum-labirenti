@@ -387,9 +387,65 @@ const assert = require('node:assert/strict');
     results.endless = endlessRes;
     await page.context().close();
 
+    // 12) Reklamlar: tarayıcıda hiç yok; uygulamada yalnızca bölüm aralarında, sınırlı sıklıkta ve isteğe bağlı ödüllü ipucu
+    page = await newPage(() => {
+      localStorage.setItem('bb_rules_seen', '1');
+      window.__native = [];
+      window.BBNative = { postMessage: (m) => window.__native.push(JSON.parse(m)) };
+    });
+    const ads = await page.evaluate(async (lv) => {
+      const sent = () => window.__native.filter((m) => m.type === 'ad').map((m) => m.kind);
+      const solve = (n) => { init(n); lv[n].paths.forEach((r) => r.forEach(([a, c]) => step(a, c))); document.getElementById('next').click(); };
+      const out = {};
+      // Reklam hazır değilken ipucu doğrudan verilir
+      init(TUTORIAL + 8);
+      document.getElementById('hint').click();
+      out.directHint = [document.getElementById('hintAsk').hidden, hintsUsed];
+      bbAdsState({ ready: { interstitial: true, rewarded: true }, privacy: true });
+      // Eğitim ve ilk bölümlerde geçiş reklamı yok
+      for (let i = 0; i < TUTORIAL + 6; i++) solve(i);
+      out.earlyAds = sent().length;
+      // Sonra 3 bölümde bir, en az 3 dakika arayla
+      for (let i = TUTORIAL + 6; i < TUTORIAL + 12; i++) { bbAdsState({ ready: { interstitial: true, rewarded: true }, privacy: true }); solve(i); }
+      out.laterAds = sent().filter((k) => k === 'interstitial').length;
+      // Ödüllü ipucu yıldız düşürmez; izlemeden kapatılırsa ipucu verilmez
+      init(TUTORIAL + 20);
+      bbAdsState({ ready: { interstitial: true, rewarded: true }, privacy: true });
+      document.getElementById('hint').click();
+      out.askShown = !document.getElementById('hintAsk').hidden;
+      document.getElementById('hintAd').click();
+      out.rewardedSent = sent().includes('rewarded');
+      bbAdResult('rewarded', true);
+      out.afterReward = [hintsUsed, document.getElementById('msg').textContent.startsWith('📺')];
+      bbAdsState({ ready: { interstitial: true, rewarded: true }, privacy: true });
+      document.getElementById('hint').click();
+      document.getElementById('hintAd').click();
+      bbAdResult('rewarded', false);
+      out.afterSkip = hintsUsed;
+      bbAdsState({ ready: { interstitial: true, rewarded: true }, privacy: true });
+      document.getElementById('hint').click();
+      document.getElementById('hintFree').click();
+      out.afterFree = hintsUsed;
+      document.getElementById('rulesOpen').click();
+      document.getElementById('privacyOpen').click();
+      document.getElementById('adPrivacy').click();
+      out.privacy = window.__native.some((m) => m.type === 'privacyOptions');
+      return out;
+    }, levels);
+    assert.deepEqual(ads.directHint, [true, 1], 'Without a loaded ad the hint is given directly');
+    assert.equal(ads.earlyAds, 0, 'No ads during the tutorial and the first levels');
+    assert.equal(ads.laterAds, 1, 'At most one interstitial in 6 levels (every 3 levels, 3 minute gap)');
+    assert.equal(ads.askShown && ads.rewardedSent, true, 'Rewarded hint is offered and requested');
+    assert.deepEqual(ads.afterReward, [0, true], 'Rewarded hint does not cost stars');
+    assert.equal(ads.afterSkip, 0, 'Skipped rewarded ad gives no hint');
+    assert.equal(ads.afterFree, 1, 'Free hint still costs a star');
+    assert.equal(ads.privacy, true, 'Ad privacy options reachable');
+    results.ads = ads;
+    await page.context().close();
+
     assert.deepEqual(errors, [], 'Browser errors');
     fs.writeFileSync(out + '/gameplay-test.json', JSON.stringify({ ...results, errors }, null, 2));
-    console.log('PASS: ' + levels.length + ' levels played and solved by hints alone; daily puzzle and streak, level select, rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence, share and review prompts, bridges, arrows, portals, endless mode, quests and themes verified.');
+    console.log('PASS: ' + levels.length + ' levels played and solved by hints alone; daily puzzle and streak, level select, rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence, share and review prompts, bridges, arrows, portals, endless mode, quests, themes and ad placement verified.');
   } finally {
     await browser.close();
     server.close();
