@@ -17,7 +17,7 @@ for density in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
         im = im.convert("RGBA")
         expected_icons[im.size] = im.tobytes()
 
-report = {"artifacts": [], "levels": "3 eğitim + 80 bölüm + günlük bulmaca"}
+report = {"artifacts": [], "levels": "3 eğitim + 140 bölüm + günlük bulmaca + sonsuz mod"}
 for artifact, game_path in (
     (apk, "assets/flutter_assets/assets/game.html"),
     (aab, "base/assets/flutter_assets/assets/game.html"),

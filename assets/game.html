@@ -180,6 +180,15 @@ body.theme-neon .cell:not(.wall):not(.bridge):not(.portal){background:#120f26;bo
 .linkbtn{display:block;width:100%;min-height:40px;margin-top:6px;border:0;background:none;color:#3f5fd0;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
 #privacy .sheet p{margin:4px 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #rulesClose{width:100%;padding:12px;border:0;border-radius:13px;background:#5976e9;color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+.update-sheet{text-align:center;padding-top:22px}
+.update-badge{width:86px;height:86px;margin:0 auto 10px;display:grid;place-items:center;border-radius:26px;background:linear-gradient(145deg,#7f95ff,#5976e9 55%,#3f5fd0);box-shadow:0 10px 26px #5976e955;font-size:44px;animation:updPop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes updPop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+.update-sheet h2{margin:4px 0 4px;font-size:22px;color:#13284c}
+.update-sheet .upd-ver{display:inline-block;margin-bottom:10px;padding:3px 10px;border-radius:999px;background:#e6ecff;color:#3f5fd0;font-size:12px;font-weight:900;letter-spacing:.5px}
+.update-sheet ul{margin:6px 0 12px;padding:0;list-style:none;text-align:left}
+.update-sheet li{margin:6px 0;padding:9px 12px;border-radius:12px;background:#fff;border:1px solid #e1e8f5;font-size:13.5px;font-weight:750;color:#233a5b}
+.update-sheet .tip{margin:4px 0 12px}
+#updateNow{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(90deg,#5976e9,#7f6bff);color:#fff;font-size:16px;font-weight:950;cursor:pointer;box-shadow:0 8px 20px #5976e955}
 
 /* Efektler */
 .energy-orb{position:fixed;z-index:10001;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 14px 6px #fff9,0 0 30px 12px currentColor;filter:brightness(1.5)}
@@ -283,12 +292,39 @@ body.theme-neon .cell:not(.wall):not(.bridge):not(.portal){background:#120f26;bo
     <button id="privacyOpen" class="linkbtn" type="button">Gizlilik politikası</button>
   </div>
 </div>
+<div id="hintAsk" class="modal" role="dialog" aria-modal="true" aria-labelledby="hintAskTitle" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="hintAskTitle">💡 İpucu</h2><button id="hintAskClose" class="xbtn" type="button" aria-label="Kapat">✕</button></div>
+    <div class="choice-list">
+      <button id="hintAd" type="button">📺 Kısa reklam izle <small>yıldız kaybı yok</small></button>
+      <button id="hintFree" type="button">💡 Hemen göster <small>yıldız ve puan düşer</small></button>
+    </div>
+  </div>
+</div>
+<div id="update" class="modal" role="dialog" aria-modal="true" aria-labelledby="updateTitle" hidden>
+  <div class="sheet update-sheet">
+    <div class="update-badge" aria-hidden="true">🎁</div>
+    <h2 id="updateTitle">Yeni sürüm hazır!</h2>
+    <span class="upd-ver" id="updateVer">GÜNCELLEME</span>
+    <ul>
+      <li>🧩 Yeni bölümler ve bulmacalar</li>
+      <li>⚡ Daha hızlı ve akıcı oyun</li>
+      <li>🛠️ Hata düzeltmeleri ve iyileştirmeler</li>
+    </ul>
+    <p class="tip">💾 İlerlemen, yıldızların ve serin korunur. Güncelleme birkaç saniye sürer.</p>
+    <button id="updateNow" type="button">⬇️ Şimdi güncelle</button>
+    <button id="updateLater" class="linkbtn" type="button">Daha sonra</button>
+  </div>
+</div>
 <div id="privacy" class="modal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" hidden>
   <div class="sheet">
     <div class="sheet-head"><h2 id="privacyTitle">Gizlilik politikası</h2><button id="privacyClose" class="xbtn" type="button" aria-label="Kapat">✕</button></div>
-    <p>Zincir Bağla, Teknolojix tarafından sunulan çevrimdışı bir bulmaca oyunudur.</p>
+    <p>Zincir Bağla, Teknolojix tarafından sunulan bir bulmaca oyunudur. Oyun internetsiz oynanır; reklamlar için internet kullanılır.</p>
     <h3>Toplanan veriler</h3>
-    <p>Oyun hesap açmanı istemez, kişisel veri toplamaz ve geliştiriciye veya üçüncü taraflara veri göndermez. Reklam, analiz ve uygulama içi satın alma yoktur.</p>
+    <p>Oyun hesap açmanı istemez; ilerlemen ve ayarların geliştiriciye gönderilmez. Analiz ve uygulama içi satın alma yoktur.</p>
+    <h3>Reklamlar</h3>
+    <p>Oyun ücretsizdir ve Google AdMob reklamlarıyla desteklenir. AdMob; reklam göstermek, ölçmek ve kötüye kullanımı önlemek için reklam kimliği, cihaz bilgileri, yaklaşık konum (IP adresinden) ve reklam etkileşimleri gibi verileri işleyebilir. Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'de kişiselleştirilmiş reklam için önce iznin istenir. Telefonunun Ayarlar → Google → Reklamlar bölümünden reklam kimliğini silebilir veya sıfırlayabilirsin. Ayrıntılar: policies.google.com/technologies/ads</p>
+    <button id="adPrivacy" class="linkbtn" type="button" hidden>Reklam gizlilik seçeneklerini değiştir</button>
     <h3>Telefonunda kalan bilgiler</h3>
     <p>İlerlemen, puanın, serilerin, görevlerin, rozetlerin ve ayarların yalnızca telefonunda saklanır. Uygulama verilerini Android ayarlarından temizleyerek silebilirsin. Android yedeklemesi açıksa telefonunun yedekleme ayarları ayrıca geçerlidir.</p>
     <h3>Paylaşma ve puan verme</h3>
@@ -1536,6 +1572,58 @@ function toNative(msg) {
   } catch (e) {}
   return false;
 }
+/* ===== Reklamlar =====
+   Yalnızca Android uygulamasında, Flutter tarafı reklam hazır olduğunu bildirince çalışır;
+   tarayıcıda ve reklam yüklenemediğinde oyun reklamsız devam eder.
+   - Geçiş reklamı: yalnızca "Sonraki"ye basınca, eğitim ve ilk 6 bölümden sonra,
+     en az 3 bölümde bir ve en az 3 dakika arayla. Bölüm ortasında asla.
+   - Ödüllü reklam: isteğe bağlı; izleyene yıldız kaybettirmeyen ipucu. */
+const ADS = { ready: { interstitial: false, rewarded: false }, privacy: false, pending: null };
+const AD_KEY = "bb_ads_v1";
+const AD_EVERY = 3,
+  AD_GAP_MS = 180000,
+  AD_FREE_LEVELS = TUTORIAL + 6;
+let adState = { wins: 0, last: 0 };
+try {
+  adState = Object.assign(adState, JSON.parse(localStorage.getItem(AD_KEY) || "{}"));
+} catch (e) {}
+function saveAds() {
+  try {
+    localStorage.setItem(AD_KEY, JSON.stringify(adState));
+  } catch (e) {}
+}
+window.bbAdsState = (st) => {
+  if (!st || typeof st !== "object") return;
+  ADS.ready.interstitial = !!(st.ready && st.ready.interstitial);
+  ADS.ready.rewarded = !!(st.ready && st.ready.rewarded);
+  ADS.privacy = !!st.privacy;
+  $("adPrivacy").hidden = !ADS.privacy;
+};
+window.bbAdResult = (kind, ok) => {
+  if (kind !== "rewarded") return;
+  const done = ADS.pending;
+  ADS.pending = null;
+  if (ok && done) done();
+  else if (!ok) say("📺 Reklam izlenmedi; ipucu verilmedi. İstersen ipucunu hemen alabilirsin.");
+};
+function showRewarded(onReward) {
+  if (!ADS.ready.rewarded || !toNative({ type: "ad", kind: "rewarded" })) return onReward && say("Şu an reklam yok; biraz sonra yeniden dene.");
+  ADS.pending = onReward;
+  ADS.ready.rewarded = false;
+}
+function maybeInterstitial() {
+  if (isTutorial(level) || (!isSpecial(level) && level < AD_FREE_LEVELS)) return false;
+  adState.wins++;
+  const now = Date.now();
+  const due = adState.wins >= AD_EVERY && now - adState.last >= AD_GAP_MS;
+  if (due && ADS.ready.interstitial && toNative({ type: "ad", kind: "interstitial" })) {
+    adState.wins = 0;
+    adState.last = now;
+    ADS.ready.interstitial = false;
+  }
+  saveAds();
+  return due;
+}
 function shareResult(text) {
   const full = text + "\nSen de dene 👉 " + STORE_URL;
   if (toNative({ type: "share", text: full })) return;
@@ -2468,17 +2556,36 @@ $("restart").onclick = () => {
   NexusAudio.play("back");
   init(level);
 };
-$("hint").onclick = () => {
+function giveHint(rewarded) {
   if (won) return;
   const msg = smartHint();
   if (!msg) return;
-  hintsUsed++;
+  if (!rewarded) hintsUsed++;
   NexusAudio.play("hint");
   render();
-  say(msg);
+  say(rewarded ? "📺 Teşekkürler! " + msg : msg);
+}
+$("hint").onclick = () => {
+  if (won) return;
+  if (!ADS.ready.rewarded) return giveHint(false);
+  $("hintAsk").hidden = false;
+  $("hintAd").focus();
+};
+$("hintAskClose").onclick = () => ($("hintAsk").hidden = true);
+$("hintAsk").addEventListener("click", (ev) => {
+  if (ev.target === $("hintAsk")) $("hintAsk").hidden = true;
+});
+$("hintFree").onclick = () => {
+  $("hintAsk").hidden = true;
+  giveHint(false);
+};
+$("hintAd").onclick = () => {
+  $("hintAsk").hidden = true;
+  showRewarded(() => giveHint(true));
 };
 $("next").onclick = () => {
   if (!won) return;
+  maybeInterstitial();
   if (isDaily(level)) init(current);
   else if (isEndless(level)) playEndless(endless.diff);
   else init(level === LEVEL_COUNT - 1 ? TUTORIAL : level + 1);
@@ -2507,12 +2614,44 @@ $("rulesClose").onclick = closeRules;
 $("rules").addEventListener("click", (ev) => {
   if (ev.target === $("rules")) closeRules();
 });
-/* Gizlilik metni oyunun içinde durur; oyun internete bağlanmaz. */
+/* Gizlilik metni oyunun içinde durur (internet olmadan da okunur). */
 $("privacyOpen").onclick = () => {
   $("privacy").hidden = false;
   $("privacyClose").focus();
 };
 $("privacyClose").onclick = () => ($("privacy").hidden = true);
+/* Güncelleme penceresi: Flutter tarafı Google Play'de yeni sürüm bulunca bbUpdateAvailable çağırır.
+   "Daha sonra" denirse aynı sürüm 3 gün boyunca tekrar sorulmaz. */
+const UPDATE_KEY = "bb_update_v1",
+  UPDATE_SNOOZE_MS = 3 * 86400000;
+window.bbUpdateAvailable = (info) => {
+  const code = (info && Number(info.code)) || 0;
+  let snooze = {};
+  try {
+    snooze = JSON.parse(localStorage.getItem(UPDATE_KEY) || "{}");
+  } catch (e) {}
+  if (snooze.code === code && Date.now() < (snooze.until || 0)) return false;
+  $("update").dataset.code = code;
+  $("update").hidden = false;
+  $("updateNow").focus();
+  return true;
+};
+function snoozeUpdate() {
+  $("update").hidden = true;
+  try {
+    const code = Number($("update").dataset.code) || 0;
+    localStorage.setItem(UPDATE_KEY, JSON.stringify({ code, until: Date.now() + UPDATE_SNOOZE_MS }));
+  } catch (e) {}
+}
+$("updateNow").onclick = () => {
+  $("update").hidden = true;
+  toNative({ type: "update" });
+};
+$("updateLater").onclick = snoozeUpdate;
+$("update").addEventListener("click", (ev) => {
+  if (ev.target === $("update")) snoozeUpdate();
+});
+$("adPrivacy").onclick = () => toNative({ type: "privacyOptions" });
 $("privacy").addEventListener("click", (ev) => {
   if (ev.target === $("privacy")) $("privacy").hidden = true;
 });
@@ -2839,6 +2978,14 @@ for (const id of ["endless", "goals"])
   });
 
 window.bbBack = () => {
+  if (!$("update").hidden) {
+    snoozeUpdate();
+    return true;
+  }
+  if (!$("hintAsk").hidden) {
+    $("hintAsk").hidden = true;
+    return true;
+  }
   if (!$("privacy").hidden) {
     $("privacy").hidden = true;
     return true;
