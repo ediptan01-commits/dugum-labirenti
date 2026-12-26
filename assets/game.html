@@ -180,6 +180,15 @@ body.theme-neon .cell:not(.wall):not(.bridge):not(.portal){background:#120f26;bo
 .linkbtn{display:block;width:100%;min-height:40px;margin-top:6px;border:0;background:none;color:#3f5fd0;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
 #privacy .sheet p{margin:4px 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 #rulesClose{width:100%;padding:12px;border:0;border-radius:13px;background:#5976e9;color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+.update-sheet{text-align:center;padding-top:22px}
+.update-badge{width:86px;height:86px;margin:0 auto 10px;display:grid;place-items:center;border-radius:26px;background:linear-gradient(145deg,#7f95ff,#5976e9 55%,#3f5fd0);box-shadow:0 10px 26px #5976e955;font-size:44px;animation:updPop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes updPop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+.update-sheet h2{margin:4px 0 4px;font-size:22px;color:#13284c}
+.update-sheet .upd-ver{display:inline-block;margin-bottom:10px;padding:3px 10px;border-radius:999px;background:#e6ecff;color:#3f5fd0;font-size:12px;font-weight:900;letter-spacing:.5px}
+.update-sheet ul{margin:6px 0 12px;padding:0;list-style:none;text-align:left}
+.update-sheet li{margin:6px 0;padding:9px 12px;border-radius:12px;background:#fff;border:1px solid #e1e8f5;font-size:13.5px;font-weight:750;color:#233a5b}
+.update-sheet .tip{margin:4px 0 12px}
+#updateNow{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(90deg,#5976e9,#7f6bff);color:#fff;font-size:16px;font-weight:950;cursor:pointer;box-shadow:0 8px 20px #5976e955}
 
 /* Efektler */
 .energy-orb{position:fixed;z-index:10001;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 14px 6px #fff9,0 0 30px 12px currentColor;filter:brightness(1.5)}
@@ -290,6 +299,21 @@ body.theme-neon .cell:not(.wall):not(.bridge):not(.portal){background:#120f26;bo
       <button id="hintAd" type="button">📺 Kısa reklam izle <small>yıldız kaybı yok</small></button>
       <button id="hintFree" type="button">💡 Hemen göster <small>yıldız ve puan düşer</small></button>
     </div>
+  </div>
+</div>
+<div id="update" class="modal" role="dialog" aria-modal="true" aria-labelledby="updateTitle" hidden>
+  <div class="sheet update-sheet">
+    <div class="update-badge" aria-hidden="true">🎁</div>
+    <h2 id="updateTitle">Yeni sürüm hazır!</h2>
+    <span class="upd-ver" id="updateVer">GÜNCELLEME</span>
+    <ul>
+      <li>🧩 Yeni bölümler ve bulmacalar</li>
+      <li>⚡ Daha hızlı ve akıcı oyun</li>
+      <li>🛠️ Hata düzeltmeleri ve iyileştirmeler</li>
+    </ul>
+    <p class="tip">💾 İlerlemen, yıldızların ve serin korunur. Güncelleme birkaç saniye sürer.</p>
+    <button id="updateNow" type="button">⬇️ Şimdi güncelle</button>
+    <button id="updateLater" class="linkbtn" type="button">Daha sonra</button>
   </div>
 </div>
 <div id="privacy" class="modal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" hidden>
