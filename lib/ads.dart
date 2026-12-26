@@ -15,7 +15,7 @@ class AdUnits {
   static const _testInterstitial = 'ca-app-pub-3940256099942544/1033173712';
   static const _testRewarded = 'ca-app-pub-3940256099942544/5224354917';
   static const _interstitial = 'ca-app-pub-5866785474078079/6576352219';
-  static const _rewarded = '';
+  static const _rewarded = 'ca-app-pub-5866785474078079/1324025534';
 
   /// Ödüllü reklam kullanılabilir mi (gerçek birim tanımlı ya da test derlemesi).
   static bool get rewardedEnabled => !kReleaseMode || _rewarded.isNotEmpty;

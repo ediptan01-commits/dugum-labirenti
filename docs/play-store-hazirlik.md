@@ -139,7 +139,7 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 **2) Kimlikler koda yazılı** (gizli değildir, uygulama paketinde zaten görünür)
 - Uygulama kimliği: `ca-app-pub-5866785474078079~1099151487` → `scripts/configure_android.py`
 - Geçiş reklamı: `ca-app-pub-5866785474078079/6576352219` → `lib/ads.dart`
-- Ödüllü reklam: `lib/ads.dart` içindeki `_rewarded` (boşsa ödüllü ipucu gizlenir)
+- Ödüllü reklam: `ca-app-pub-5866785474078079/1324025534` → `lib/ads.dart`
 
 Yalnızca imzalı sürüm gerçek reklam gösterir; test APK (debug) her zaman Google test reklamı gösterir. **Kendi reklamlarına asla tıklama**; hesabın kapanabilir. İmzalı sürümü telefonunda deneyeceksen AdMob → Ayarlar → Test cihazları'na telefonunu ekle. Yeni reklam birimleri ilk saatte boş dönebilir.
 
