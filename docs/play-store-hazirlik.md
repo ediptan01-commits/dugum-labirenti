@@ -39,6 +39,7 @@ Doğru rotayı keşfet, bağlantıları sırayla tamamla ve zincir reaksiyonunu 
 <tr-TR>
 • 📺 İstersen kısa bir reklam izleyip yıldız kaybetmeden ipucu al
 • Oyun ücretsiz kalsın diye bölüm aralarında arada bir reklam
+• Yeni sürüm çıktığında oyun içinden tek dokunuşla güncelleme
 • Gizlilik politikası ve reklam izin seçenekleri güncellendi
 </tr-TR>
 ```
@@ -157,6 +158,15 @@ Yalnızca imzalı sürüm gerçek reklam gösterir; test APK (debug) her zaman G
 
 **4) app-ads.txt (önerilir, gelir kaybını önler)**
 AdMob, Play'deki "Web sitesi" alanındaki alan adının **kök dizininde** `app-ads.txt` arar. GitHub Pages proje adresi (`.../dugum-labirenti/`) kök sayılmaz. Kendi alan adın varsa (ör. teknolojix.com) AdMob'un verdiği satırı `https://alanadın/app-ads.txt` olarak yayınla ve Play Console → Mağaza ayarları → Web sitesi'ne o alan adını yaz.
+
+## Güncelleme penceresi (1.6.0'dan itibaren)
+
+Oyun açılınca Google Play'in uygulama içi güncelleme sistemiyle (in_app_update) yeni sürüm aranır. Varsa "🎁 Yeni sürüm hazır!" penceresi çıkar:
+- **Şimdi güncelle:** Play'in güncelleme ekranı açılır, kurulum sonrası oyun yeniden başlar; ilerleme korunur.
+- **Daha sonra:** aynı sürüm 3 gün sorulmaz (`bb_update_v1`).
+- Pencere ancak Play'den kurulmuş uygulamada çalışır (elle kurulan APK'da çıkmaz) ve 1.6.0'dan **sonraki** sürüm yayınlanınca görünür.
+- Play'in güncellemeyi tanıması için yeni sürümün **sürüm kodu** (pubspec.yaml'daki `+10` kısmı) artmalı. Liste maddeleri `assets/game.html` içinde `#update` penceresindedir.
+- Denemek için: Play Console → Dahili uygulama paylaşımı veya dahili test kanalında 1.6.0 kurulu telefona daha yüksek kodlu bir sürüm yükle.
 
 ## Güvenlik
 

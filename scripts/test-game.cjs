@@ -443,9 +443,30 @@ const assert = require('node:assert/strict');
     results.ads = ads;
     await page.context().close();
 
+    // 13) Güncelleme penceresi: yeni sürüm bildirilince açılır, "Daha sonra" 3 gün susturur, "Şimdi güncelle" Play'e iletir
+    page = await newPage(() => {
+      localStorage.setItem('bb_rules_seen', '1');
+      window.__native = [];
+      window.BBNative = { postMessage: (m) => window.__native.push(JSON.parse(m)) };
+    });
+    assert.equal(await page.locator('#update').isVisible(), false, 'No update dialog without an update');
+    assert.equal(await page.evaluate(() => bbUpdateAvailable({ code: 11 })), true);
+    assert.equal(await page.locator('#update').isVisible(), true, 'Update dialog opens');
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: out + '/13-guncelleme.png' });
+    await page.locator('#updateLater').click();
+    assert.equal(await page.locator('#update').isVisible(), false);
+    assert.equal(await page.evaluate(() => bbUpdateAvailable({ code: 11 })), false, 'Snoozed for the same version');
+    assert.equal(await page.evaluate(() => bbUpdateAvailable({ code: 12 })), true, 'A newer version asks again');
+    assert.equal(await page.evaluate(() => window.bbBack()), true, 'Back button closes the update dialog');
+    await page.evaluate(() => { localStorage.removeItem('bb_update_v1'); bbUpdateAvailable({ code: 12 }); });
+    await page.locator('#updateNow').click();
+    assert.equal(await page.evaluate(() => window.__native.some((m) => m.type === 'update')), true, 'Update request sent to Play');
+    await page.context().close();
+
     assert.deepEqual(errors, [], 'Browser errors');
     fs.writeFileSync(out + '/gameplay-test.json', JSON.stringify({ ...results, errors }, null, 2));
-    console.log('PASS: ' + levels.length + ' levels played and solved by hints alone; daily puzzle and streak, level select, rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence, share and review prompts, bridges, arrows, portals, endless mode, quests, themes and ad placement verified.');
+    console.log('PASS: ' + levels.length + ' levels played and solved by hints alone; daily puzzle and streak, level select, rules dialog, alternative routes, dead-end warning, route restart, crystal rule, save migration and persistence, share and review prompts, bridges, arrows, portals, endless mode, quests, themes, ad placement and update dialog verified.');
   } finally {
     await browser.close();
     server.close();

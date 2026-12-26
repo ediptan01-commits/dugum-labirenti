@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:in_app_review/in_app_review.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -69,6 +70,7 @@ class _GamePageState extends State<GamePage> {
           onPageFinished: (_) {
             if (mounted) setState(() => _loading = false);
             _ads.pushState();
+            _checkForUpdate();
           },
           onWebResourceError: (error) {
             if (error.isForMainFrame == true && mounted) {
@@ -91,7 +93,7 @@ class _GamePageState extends State<GamePage> {
     Future<void>.delayed(const Duration(milliseconds: 800), () => _ads.start());
   }
 
-  /// Oyundan gelen istekler: titreşim, paylaşma, Play puan penceresi ve reklamlar.
+  /// Oyundan gelen istekler: titreşim, paylaşma, Play puan penceresi, reklamlar ve güncelleme.
   Future<void> _onGameMessage(String raw) async {
     try {
       final msg = jsonDecode(raw);
@@ -116,11 +118,55 @@ class _GamePageState extends State<GamePage> {
         case 'ad':
           if (msg['kind'] == 'interstitial') _ads.showInterstitial();
           if (msg['kind'] == 'rewarded') _ads.showRewarded();
+        case 'update':
+          await _startUpdate();
         case 'privacyOptions':
           await _ads.showPrivacyOptions();
         case 'review':
           final review = InAppReview.instance;
           if (await review.isAvailable()) await review.requestReview();
+      }
+    } catch (_) {}
+  }
+
+  bool _updateChecked = false;
+
+  /// Google Play'de yeni sürüm varsa oyundaki güncelleme penceresini açar (açılışta bir kez).
+  Future<void> _checkForUpdate() async {
+    if (_updateChecked) return;
+    _updateChecked = true;
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    try {
+      final info = await InAppUpdate.checkForUpdate();
+      if (info.updateAvailability == UpdateAvailability.developerTriggeredUpdateInProgress) {
+        // Yarım kalan güncellemeyi Play kuralı gereği sürdür.
+        await InAppUpdate.performImmediateUpdate();
+        return;
+      }
+      if (info.updateAvailability == UpdateAvailability.updateAvailable &&
+          (info.immediateUpdateAllowed || info.flexibleUpdateAllowed)) {
+        _updateInfo = info;
+        await _controller.runJavaScript(
+          'window.bbUpdateAvailable && window.bbUpdateAvailable({code: ${info.availableVersionCode ?? 0}})',
+        );
+      }
+    } catch (_) {
+      // Play Store yoksa (ör. APK elle kurulduysa) veya internet yoksa sessizce geç.
+    }
+  }
+
+  AppUpdateInfo? _updateInfo;
+
+  /// Oyuncu "Şimdi güncelle"ye basınca: Play'in tam ekran güncellemesi; olmazsa arka planda indirip kurar.
+  Future<void> _startUpdate() async {
+    final info = _updateInfo;
+    if (info == null) return;
+    try {
+      if (info.immediateUpdateAllowed) {
+        await InAppUpdate.performImmediateUpdate();
+      } else if (info.flexibleUpdateAllowed) {
+        final result = await InAppUpdate.startFlexibleUpdate();
+        if (result == AppUpdateResult.success) await InAppUpdate.completeFlexibleUpdate();
       }
     } catch (_) {}
   }
