@@ -2,6 +2,14 @@ name: Zincir Bağla açılış testi (emülatör)
 
 on:
   workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - lib/**
+      - pubspec.yaml
+      - scripts/configure_android.py
+      - scripts/launch-test.sh
+      - .github/workflows/launch-test.yml
   pull_request:
     paths:
       - lib/**
