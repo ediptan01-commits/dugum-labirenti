@@ -1,0 +1,77 @@
+name: Zincir Bağla açılış testi (emülatör)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - lib/**
+      - pubspec.yaml
+      - scripts/configure_android.py
+      - scripts/launch-test.sh
+      - .github/workflows/launch-test.yml
+  pull_request:
+    paths:
+      - lib/**
+      - pubspec.yaml
+      - scripts/configure_android.py
+      - .github/workflows/android.yml
+      - .github/workflows/launch-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Android projesini oluştur
+        run: |
+          flutter create --platforms android --project-name dugum_labirenti --org com.teknolojix .
+          rm -f test/widget_test.dart
+          python3 scripts/configure_android.py
+          flutter pub get
+      - name: APK'leri derle (release = Play ile aynı küçültme ayarları, hata ayıklama anahtarıyla imzalı)
+        run: |
+          flutter build apk --debug
+          flutter build apk --release
+      - name: Paket içindeki AdMob ayarını göster
+        run: |
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)
+          "$AAPT2" dump xmltree --file AndroidManifest.xml build/app/outputs/flutter-apk/app-release.apk | grep -B2 -A3 "APPLICATION_ID" || echo "UYARI: APPLICATION_ID bulunamadı"
+          "$AAPT2" dump badging build/app/outputs/flutter-apk/app-release.apk | grep -E "sdkVersion|targetSdk|package:"
+      - name: KVM'yi aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emülatörde aç
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            scripts/launch-test.sh build/app/outputs/flutter-apk/app-release.apk release
+            scripts/launch-test.sh build/app/outputs/flutter-apk/app-debug.apk debug
+      - name: Ekran görüntüleri ve kayıtlar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zincir-Bagla-LAUNCH-TEST
+          path: build/launch/
+      - name: Sonuç
+        run: |
+          if [ -f build/launch/failed.txt ]; then echo "::error::Uygulama açılışta çöktü: $(cat build/launch/failed.txt | tr '\n' ' ')"; exit 1; fi
+          echo "Uygulama emülatörde açıldı ve çalışıyor."

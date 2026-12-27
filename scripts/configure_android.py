@@ -52,5 +52,30 @@ if "com.google.android.gms.ads.APPLICATION_ID" not in text:
     if n != 1:
         raise SystemExit("application tag not found in AndroidManifest.xml")
     manifest.write_text(text)
+# Sürüm derlemesinde R8 küçültmesi, AdMob'un arka planda kullandığı WorkManager/Room
+# veritabanı sınıfını (WorkDatabase_Impl, yansımayla yüklenir) siliyordu ve uygulama
+# açılır açılmaz çöküyordu (1.6.0). Bu sınıflar korunur.
+rules = Path("android/app/proguard-rules.pro")
+keep = """# Zincir Bağla: AdMob -> WorkManager -> Room (yansımayla yüklenen sınıflar)
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class androidx.room.** { *; }
+-keep class androidx.work.** { *; }
+-keep class androidx.startup.** { *; }
+-dontwarn androidx.work.**
+-dontwarn androidx.room.**
+"""
+if not rules.exists() or "WorkDatabase_Impl" not in rules.read_text():
+    rules.write_text((rules.read_text() + "\n" if rules.exists() else "") + keep)
+text = app.read_text()
+if "proguard-rules.pro" not in text:
+    marker = "        release {\n"
+    if marker not in text:
+        raise SystemExit("release build type not found in app Gradle file")
+    line = ('            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")\n'
+            if app.suffix == ".kts" else
+            "            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'\n")
+    app.write_text(text.replace(marker, marker + line, 1))
+print("Release R8 keep rules added for WorkManager/Room.")
 print("Android Gradle configured: release lintVital disabled.")
 print("AdMob app id: " + ("TEST (Google test reklamları)" if app_id == TEST_APP_ID else app_id))
